@@ -8,7 +8,7 @@ import Link from "next/link";
 import { LegalLinks } from "@/components/Legal";
 import { T } from "@/lib/i18n";
 import apartmentPhoto from "@/public/photos/apartment.jpg";
-import khobarPhoto from "@/public/photos/khobar.jpg";
+import buildingPhoto from "@/public/photos/building.jpg";
 import riyadhPhoto from "@/public/photos/riyadh.jpg";
 import villasPhoto from "@/public/photos/villas.jpg";
 
@@ -94,11 +94,11 @@ function Who({ icon, ar, en, qAr, qEn }: { icon: ReactNode; ar: string; en: stri
 
 type Both = { ar: string; en: string };
 
-// Riyadh and Khobar are from Unsplash (free licence). The villas and the apartment were supplied by
-// the founder and upscaled; confirm usage rights before relying on them commercially. Only Riyadh and Khobar are named, since those are where
-// the photos were taken; the other two are described by type alone.
+// The wide Riyadh photo is from Unsplash (free licence). The other three were supplied by the founder
+// and upscaled (phone numbers on the building's sign are blurred); confirm usage rights before
+// relying on them commercially.
 const PROPERTIES: { photo: StaticImageData; name: Both; status: Both }[] = [
-  { photo: khobarPhoto, name: { ar: "عمارة سكنية في الخبر", en: "Apartment building in Khobar" }, status: { ar: "كل الوحدات في صفحة واحدة", en: "Every unit on one page" } },
+  { photo: buildingPhoto, name: { ar: "عمارة سكنية", en: "Apartment building" }, status: { ar: "كل الوحدات في صفحة واحدة", en: "Every unit on one page" } },
   { photo: villasPhoto, name: { ar: "فلل للإيجار", en: "Rental villas" }, status: { ar: "تنبيه قبل نهاية العقد", en: "A reminder before the lease ends" } },
   { photo: apartmentPhoto, name: { ar: "شقة شاغرة", en: "Vacant apartment" }, status: { ar: "تعرف أنها شاغرة من أول يوم", en: "You know it's empty from day one" } },
 ];
