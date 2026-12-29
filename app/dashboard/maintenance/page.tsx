@@ -2,7 +2,7 @@ import Link from "next/link";
 import { createRequest } from "@/app/actions/office";
 import { ActionForm, Select } from "@/components/ActionForm";
 import { Tasks } from "@/components/dash/tasks";
-import { Col, Day, Duo, Empty, Field, PageHead, Reveal, Status, Tabs, Two } from "@/components/office";
+import { Col, ColLink, Day, Duo, Empty, Field, PageHead, Reveal, Start, Status, Tabs, Two } from "@/components/office";
 import { REQUEST_CATEGORIES } from "@/db/schema";
 import { officeContext } from "@/lib/dal";
 import { T } from "@/lib/i18n";
@@ -15,16 +15,17 @@ export default function MaintenancePage({ searchParams }: Props) {
   return (
     <>
       <PageHead title="nav.work" />
-      <Duo>
-        <Col title="nav.maintenance"><Requests searchParams={searchParams} /></Col>
-        <Col title="nav.tasks"><Tasks /></Col>
+      <Duo tint="work">
+        <Col title="nav.maintenance" lede="req.lede"><Requests searchParams={searchParams} /></Col>
+        <Col title="nav.tasks" lede="task.lede"><Tasks searchParams={searchParams} /></Col>
       </Duo>
     </>
   );
 }
 
 async function Requests({ searchParams }: Pick<Props, "searchParams">) {
-  const show = (await searchParams).show === "done" ? "done" : "open";
+  const { show: picked, add } = await searchParams;
+  const show = picked === "done" ? "done" : "open";
   const { db, ctx } = await officeContext();
   const [requests, units, buildings, members] = await Promise.all([listRequests(db, ctx), listUnits(db, ctx), listBuildings(db, ctx), listMembers(db, ctx)]);
   const closed = (s: string) => s === "done" || s === "cancelled";
@@ -37,8 +38,9 @@ async function Requests({ searchParams }: Pick<Props, "searchParams">) {
 
   return (
     <>
-      <Reveal label="req.add">
-        <ActionForm action={createRequest} submit="req.add" reset>
+      {units.length === 0 && !ctx.scope && <ColLink href="/dashboard/buildings" k="bld.add" />}
+      {units.length > 0 && <Reveal label="req.add" open={add === "request"}>
+        <ActionForm action={createRequest} submit="req.save" reset>
           <Field label="req.unit"><Select name="unitId" options={unitOptions} empty={both("common.choose")} /></Field>
           <Field label="req.category"><Select name="category" options={optionsOf("req.cat", REQUEST_CATEGORIES)} empty={both("common.choose")} /></Field>
           <Field label="req.description" wide><textarea name="description" rows={3} /></Field>
@@ -46,7 +48,7 @@ async function Requests({ searchParams }: Pick<Props, "searchParams">) {
           <Field label="req.assignee" optional><Select name="assigneeId" options={people(members)} empty={both("common.none")} /></Field>
           <Field label="common.photo" optional><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" /></Field>
         </ActionForm>
-      </Reveal>
+      </Reveal>}
       {requests.length > open.length && <Tabs
         current={show}
         items={[
@@ -54,7 +56,8 @@ async function Requests({ searchParams }: Pick<Props, "searchParams">) {
           { value: "done", href: "/dashboard/maintenance?show=done", label: <><T k="req.st.done" /> ({requests.length - open.length})</> },
         ]}
       />}
-      {rows.length === 0 && <Empty k="req.empty" />}
+      {units.length === 0 && <p className="need"><T k="req.needUnit" /></p>}
+      {requests.length === 0 ? <Start k="req.none" steps={["req.how1", "req.how2", "req.how3"]} /> : rows.length === 0 && <Empty k="req.empty" />}
       <ul className="rows">
         {rows.map((r) => (
           <li key={r.id}>

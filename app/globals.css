@@ -844,24 +844,76 @@ html[dir="rtl"] .dash-table td.cell-num[dir="ltr"] { text-align: right; }
 .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 26px; }
 .dash .page-head h1 { margin: 0; font-size: clamp(28px, 3.2vw, 38px); line-height: 1.3; }
 
-/* Two related lists side by side */
-.duo { display: grid; gap: 40px 36px; align-items: start; }
-@media (min-width: 1160px) { .duo:not(:has(> :only-child)) { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); } }
+/* Panels: each list lives in one white panel with its title, one line on what it's for, and its
+   button inside. Two related panels sit side by side when there's room. */
+.dash-shell .dash { background: var(--bg); }
+.duo { display: grid; gap: 24px; align-items: start; }
+@media (min-width: 1160px) { .duo:not(:has(> :only-child)) { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
 .col, .col-stack { min-width: 0; }
-.col { position: relative; container-type: inline-size; padding: 0; }
-.col-stack > * + * { margin-top: 36px; }
-.dash .col > .dash-h2 { margin: 0 0 16px; padding-inline-end: 150px; line-height: 38px; }
-/* The column's "add" button sits beside its title; the form it opens takes the full width below. */
-.col > .reveal:not(.is-quiet) > summary, .col > .page-action { position: absolute; top: 0; inset-inline-end: 0; margin: 0; }
+.col-stack { display: grid; gap: 24px; }
+.col { position: relative; container-type: inline-size; padding: 26px 28px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); }
+.dash .col > .dash-h2 { margin: 0; padding-inline-end: 150px; font-size: 22px; line-height: 42px; }
+.col-lede { margin: 6px 0 0; padding-bottom: 18px; border-bottom: 1px solid var(--line); color: var(--ink-2); font-size: 16px; line-height: 1.6; }
+.col > .dash-h2 + :not(.col-lede) { margin-top: 18px; }
+.col-lede ~ :is(.tabs, .notice, .form-field, .search, .op-form) { margin-top: 18px; }
+.col-foot { margin: 18px 0 0; padding-top: 16px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 14px; }
+
+/* The panel's button sits beside its title; the form it opens takes the full width below. */
+.col > .reveal:not(.is-quiet) > summary, .col > .page-action { position: absolute; top: 25px; inset-inline-end: 28px; margin: 0; }
 .col > .reveal:not(.is-quiet) { margin: 0; }
-.col > .reveal[open] { margin-bottom: 18px; }
-.col > .reveal[open] > .reveal-body { margin-top: 0; }
-.col .bld, .col .dash-section { margin-top: 0; }
-.col .bld + .bld { margin-top: 16px; }
-.col .dash-section + .rows, .col .dash-section + .reveal + .rows { margin-top: 24px; }
-.group + .group, .fold { margin-top: 22px; }
-.group h3 { margin: 0 0 8px; font-family: var(--font-body); font-size: 15px; font-weight: 700; color: var(--ink-3); }
-.fold > summary { cursor: pointer; font-size: 15px; font-weight: 700; color: var(--ink-3); margin-bottom: 8px; }
+.reveal > summary .when-open, .reveal[open] > summary .when-shut { display: none; }
+.reveal[open] > summary .when-open { display: inline; }
+.reveal[open] > summary.btn-primary { background: var(--sand); color: var(--ink); box-shadow: none; }
+.col .reveal[open] > .reveal-body { margin-top: 18px; padding: 20px; border-radius: 16px; background: var(--bg); box-shadow: none; }
+.col .reveal .form-field :is(input, select, textarea) { background: var(--surface); }
+
+/* An empty list: what to do here, in order */
+.start { padding-top: 20px; }
+.start h3 { margin: 0 0 14px; font-family: var(--font-body); font-size: 17px; font-weight: 700; line-height: 1.5; }
+.start ol { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: 14px; }
+.start li { counter-increment: step; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 14px; line-height: 30px; font-size: 16px; }
+.start li::before { content: counter(step); display: grid; place-items: center; height: 30px; border-radius: 50%; background: var(--t-bg, var(--sand)); color: var(--t-ink, var(--ink)); font-weight: 700; font-size: 15px; line-height: 1; }
+.start li > * { padding-block: 2px; line-height: 1.65; }
+.need { margin: 18px 0 0; padding: 12px 16px; border-radius: 12px; background: var(--amber-bg); color: #7a4a0c; line-height: 1.6; }
+.col .op-empty { margin-top: 18px; padding: 0; background: none; }
+
+/* Rows inside a panel: lines, not floating cards. A row that opens something has an arrow. */
+.dash .col .rows { gap: 0; margin: 0; }
+[dir="rtl"] .one-line { text-align: start; }
+.col .rows > li + li { border-top: 1px solid var(--line); }
+.col .row { padding: 16px 0; border-radius: 0; background: none; box-shadow: none; }
+.col .rows > li:last-child .row, .col .rows > li.row:last-child { padding-bottom: 2px; }
+.dash .col .tabs + .rows { margin-top: -8px; }
+.dash a.row { display: grid; grid-template-columns: minmax(0, 1fr) auto 10px; align-items: center; }
+.dash a.row::after { content: ""; width: 9px; height: 9px; border: solid var(--ink-3); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+[dir="rtl"] .dash a.row::after { transform: rotate(-135deg); }
+.dash a.row:not(:has(.row-side)) { grid-template-columns: minmax(0, 1fr) 10px; }
+.dash a.row:hover { transform: none; }
+.dash a.row:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.dash bdi { white-space: nowrap; }
+.row.is-done { opacity: 1; }
+.row.is-done b { color: var(--ink-2); text-decoration: line-through; }
+.group { margin-top: 20px; }
+.group h3, .col .sub { margin: 0; font-family: var(--font-body); font-size: 15px; font-weight: 700; color: var(--ink-2); }
+.col .sub { margin-top: 24px; }
+.fold { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.fold > summary { cursor: pointer; font-size: 15px; font-weight: 700; color: var(--ink-2); }
+.dash .col .dash-section { margin-top: 22px; }
+.dash .col .dash-section .dash-h2 { font-size: 16px; }
+.dash .col .sec-head { margin-bottom: 0; }
+.col .dash-section > .stack { margin-top: 10px; }
+.dash .col .dash-section.bld { margin-top: 18px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; box-shadow: none; }
+.col .bld .sec-head { margin-bottom: 14px; }
+.col .bld .dash-big { font-size: 18px; }
+.col .months { gap: 0; }
+.col .month { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.col .month + .month { border-top: 1px solid var(--line); }
+.col .facts { margin-bottom: 0; }
+.dash-top { margin-bottom: 26px; }
+.duo + .dash-section { margin-top: 32px; }
+
+/* The Arabic font sits high in its line: nudge it so labels look centered. */
+html[lang="ar"] .dash-shell :is(.btn, .side-link, .st, .tabs a) span[lang="ar"] { position: relative; top: 1.5px; }
 
 /* First load only */
 .skel { display: grid; gap: 16px; animation: skel-in .3s .15s both; }
@@ -1112,10 +1164,49 @@ a.row:hover { transform: translateY(-2px); }
 .dash-stats.is-two > .dash-card { grid-column: auto; width: auto; }
 @media (max-width: 640px) { .dash-stats.is-two .dash-card { padding: 18px; } .dash-stats.is-two .dash-big { font-size: 19px; } }
 
-/* Column details */
-.col-stack > :first-child { margin-top: 0; }
-.dash .col-stack > .dash-section:first-child .dash-h2 { margin: 0 0 16px; line-height: 38px; }
-.dash .col .dash-section .dash-h2 { font-size: 16px; margin-bottom: 10px; }
-.col .notice { margin-top: 0; }
-.dash-shell .dash a.row:has(> .chev) { flex-direction: row; align-items: center; justify-content: space-between; }
+/* Narrow panels and phones */
 @container (min-width: 561px) { .month summary { grid-template-columns: minmax(0, 1fr) 110px 110px; } }
+@container (max-width: 560px) {
+  .dash a.row:has(.row-side) { grid-template-columns: minmax(0, 1fr) 10px; gap: 6px 14px; }
+  .dash a.row .row-side { grid-column: 1; grid-row: 2; }
+  .dash a.row::after { grid-column: 2; grid-row: 1 / -1; }
+  .col .row { padding: 16px 0; }
+}
+@media (max-width: 640px) { .col { padding: 20px 18px; border-radius: 18px; } .col > .reveal:not(.is-quiet) > summary, .col > .page-action { top: 20px; inset-inline-end: 18px; } .dash .col > .dash-h2 { font-size: 20px; padding-inline-end: 130px; } }
+@media (max-width: 640px) { .col-lede { margin-top: 10px; } }
+
+/* Numbers: one compact strip instead of three separate cards. */
+.dash-shell .dash-stats { gap: 1px; margin: 0 0 20px; overflow: hidden; border: 1px solid var(--line); border-radius: 22px; background: var(--line); }
+.dash-shell .dash-stats .dash-card { padding: 18px 24px; border-radius: 0; box-shadow: none; }
+.dash-shell .dash-stats .dash-card h2 { margin: 0 0 2px; }
+.dash-shell .dash-stats .dash-big { font-size: 26px; line-height: 1.45; }
+@media (min-width: 900px) { .dash-shell .dash-stats.is-four { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 899px) { .dash-shell .dash-stats.is-four { grid-template-columns: 1fr 1fr; } .dash-shell .dash-stats.is-four .dash-card:last-child { grid-column: auto; } }
+@media (max-width: 640px) { .dash-shell .dash-stats .dash-card { padding: 14px 18px; } .dash-shell .dash-stats .dash-big { font-size: 21px; } }
+
+/* Tighter rhythm: 20px between panels, 24px inside them. */
+.duo, .col-stack { gap: 20px; }
+.col-stack > * + * { margin-top: 0; }
+@media (min-width: 641px) { .col { padding: 22px 24px; } .col > .reveal:not(.is-quiet) > summary, .col > .page-action { top: 21px; inset-inline-end: 24px; } }
+.page-head, .dash-top { margin-bottom: 20px; }
+
+/* Home */
+.col .todo { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.col > .dash-h2 + .todo { margin-top: 6px; }
+.col .todo a { padding: 12px 0; font-size: 17px; }
+.col .todo li:last-child a { padding-bottom: 0; }
+.dash .col > .dash-h2 + .rows { margin-top: 4px; }
+.clear { display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-radius: 16px; background: var(--green-bg); color: var(--ink); }
+.clear i { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--green); color: #fff; }
+.clear svg { width: 24px; height: 24px; }
+.clear p { margin: 0; line-height: 1.6; }
+.clear b { display: block; font-size: 18px; }
+.col > .dash-h2 + .clear, .col > .dash-h2 + .quick { margin-top: 12px; }
+.quick { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+.quick .btn { display: flex; justify-content: flex-start; gap: 10px; width: 100%; padding: 12px 16px; border-radius: 14px; font-size: 16px; box-shadow: none; }
+.quick .btn::before { content: "+"; font-size: 20px; line-height: 1; font-weight: 500; color: var(--clay); }
+/* Phones: still two per row, just tighter. */
+@container (max-width: 380px) { .quick { gap: 8px; } .quick .btn { padding: 12px; font-size: 15px; } }
+.row-side.occ { width: 130px; justify-items: stretch; }
+.dash a.row .row-side.occ .bar { width: 100%; }
+@media (max-width: 640px) { .col { padding: 18px; } }

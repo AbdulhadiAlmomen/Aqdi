@@ -1,6 +1,6 @@
 import { removeOwner, saveOwner } from "@/app/actions/office";
 import { ActionForm } from "@/components/ActionForm";
-import { Empty, Field, Reveal, Two } from "@/components/office";
+import { Field, Reveal, Start, Two } from "@/components/office";
 import { adminContext } from "@/lib/dal";
 import { T } from "@/lib/i18n";
 import { buildingText } from "@/lib/office/labels";
@@ -24,7 +24,7 @@ export async function Owners() {
         <Reveal label="own.add">
           <ActionForm action={saveOwner} submit="own.add" reset><OwnerFields /></ActionForm>
         </Reveal>
-        {owners.length === 0 && <Empty k="own.none" />}
+        {owners.length === 0 && <Start k="own.empty" steps={["own.how1", "own.how2", "own.how3"]} />}
         <ul className="rows">
           {owners.map((o) => {
             const own = buildings.filter((b) => b.ownerId === o.id);

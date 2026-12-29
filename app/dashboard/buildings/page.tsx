@@ -1,7 +1,7 @@
 import { removeBuilding, removeUnit, saveBuilding, saveUnit } from "@/app/actions/office";
 import { ActionForm, Select } from "@/components/ActionForm";
 import { Owners } from "@/components/dash/owners";
-import { Col, Duo, Empty, Field, PageHead, Reveal, Status, Two } from "@/components/office";
+import { Col, Duo, Empty, Field, PageHead, Reveal, Start, Status, Two } from "@/components/office";
 import Link from "next/link";
 import { officeContext } from "@/lib/dal";
 import { T, type MessageKey } from "@/lib/i18n";
@@ -13,15 +13,15 @@ export default function BuildingsPage() {
   return (
     <>
       <PageHead title="nav.properties" />
-      <Duo>
-        <Col title="nav.buildings"><Buildings /></Col>
+      <Duo tint="properties">
+        <Col title="nav.buildings" lede="bld.lede"><Buildings /></Col>
         <OwnersCol />
       </Duo>
     </>
   );
 }
 
-const OwnersCol = async () => ((await officeContext()).ctx.role === "admin" ? <Col title="nav.owners"><Owners /></Col> : null);
+const OwnersCol = async () => ((await officeContext()).ctx.role === "admin" ? <Col title="nav.owners" lede="own.lede"><Owners /></Col> : null);
 
 type Building = Awaited<ReturnType<typeof listBuildings>>[number];
 type Unit = Awaited<ReturnType<typeof listUnits>>[number];
@@ -67,7 +67,7 @@ async function Buildings() {
           <ActionForm action={saveBuilding} submit="bld.add" reset><BuildingFields owners={ownerOptions} /></ActionForm>
         </Reveal>
       )}
-      {buildings.length === 0 && <Empty k="bld.empty" />}
+      {buildings.length === 0 && <Start k="bld.none" steps={["bld.how1", "bld.how2", "bld.how3"]} />}
       {buildings.map((b) => {
         const own = units.filter((u) => u.buildingId === b.id);
         const rows = own.map((u) => {

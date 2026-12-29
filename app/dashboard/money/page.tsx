@@ -8,7 +8,8 @@ import { riyadhDay } from "@/lib/office/context";
 import { expectedRent } from "@/lib/office/reports";
 import { listCosts } from "@/lib/office/work";
 
-export default async function MoneyPage() {
+export default async function MoneyPage({ searchParams }: PageProps<"/dashboard/money">) {
+  const { add } = await searchParams;
   const { db, ctx } = await officeContext();
   const [months, costs] = await Promise.all([expectedRent(db, ctx), listCosts(db, ctx)]);
   const day = riyadhDay();
@@ -21,9 +22,9 @@ export default async function MoneyPage() {
         <div className="dash-card"><h2><T k="money.costsMonth" /></h2><p className={`dash-big${spent(day.slice(0, 7)) ? " neg" : ""}`}><Sar n={-spent(day.slice(0, 7))} /></p></div>
         <div className="dash-card"><h2><T k="money.costsYear" /></h2><p className={`dash-big${spent(day.slice(0, 4)) ? " neg" : ""}`}><Sar n={-spent(day.slice(0, 4))} /></p></div>
       </div>
-      <Duo>
-        <Col title="nav.rent"><Rent /></Col>
-        <Col title="nav.services"><Costs /></Col>
+      <Duo tint="money">
+        <Col title="nav.rent" lede="rent.ejarNote"><Rent /></Col>
+        <Col title="nav.services" lede="cost.lede"><Costs open={add === "cost"} /></Col>
       </Duo>
     </>
   );

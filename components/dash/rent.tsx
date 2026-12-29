@@ -11,10 +11,10 @@ export async function Rent() {
   const months = await expectedRent(db, ctx);
   const max = Math.max(1, ...months.map((m) => m.total));
   // Nothing due all year: say so once instead of listing twelve zeros.
-  if (months.every((m) => m.total === 0)) return <Empty k="con.empty" />;
+  if (months.every((m) => m.total === 0)) return <Empty k="rent.empty" />;
   return (
     <>
-      <div className="notice notice-row"><span><T k="rent.ejarNote" /></span><EjarLink /></div>
+      <div className="page-action"><EjarLink /></div>
       <div className="months">
         {months.map((m, i) => (
           <details key={m.month} className="month" open={i === 0 && m.due.length > 0}>

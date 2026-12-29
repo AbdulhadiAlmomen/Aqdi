@@ -2,7 +2,7 @@ import Link from "next/link";
 import { acceptOffer, beginMoveOut, offerRenewal, saveMoveOut, stopMoveOut, withdrawOffer } from "@/app/actions/office";
 import { ActionForm, DateInput } from "@/components/ActionForm";
 import { DualDate } from "@/components/DualDate";
-import { EjarLink, Empty, Field, Reveal, Sar, Section, Status, Two } from "@/components/office";
+import { Col, EjarLink, Empty, Field, Reveal, Sar, Status, Two } from "@/components/office";
 import { officeContext } from "@/lib/dal";
 import { T, type MessageKey } from "@/lib/i18n";
 import { addDays, riyadhDay } from "@/lib/office/context";
@@ -28,7 +28,7 @@ export async function Renewals() {
 
   return (
     <>
-      <Section title="ren.ending" count={ending.length}>
+      <Col title="ren.ending" lede="ren.lede" count={ending.length}>
         {ending.length === 0 && <Empty k="ren.none" />}
         <ul className="rows">
           {ending.map((c) => {
@@ -89,10 +89,10 @@ export async function Renewals() {
             );
           })}
         </ul>
-      </Section>
+      </Col>
 
       {moves.length > 0 && (
-      <Section title="ren.moveOuts" count={moves.length}>
+      <Col title="ren.moveOuts" lede="ren.moveLede" count={moves.length}>
         <ul className="rows">
           {moves.map((m) => {
             const c = contracts.find((x) => x.id === m.contractId)!;
@@ -116,7 +116,7 @@ export async function Renewals() {
             );
           })}
         </ul>
-      </Section>
+      </Col>
       )}
     </>
   );

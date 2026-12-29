@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Empty, PageHead, Two } from "@/components/office";
+import { Col, ColLink, Duo, Empty, PageHead, Start, Two } from "@/components/office";
 import { officeContext } from "@/lib/dal";
 import { T } from "@/lib/i18n";
 import { riyadhDay } from "@/lib/office/context";
@@ -11,7 +11,9 @@ export default function TenantsPage({ searchParams }: Props) {
   return (
     <>
       <PageHead title="nav.tenants" />
-      <Tenants searchParams={searchParams} />
+      <Duo tint="tenants">
+        <Col title="ten.all" lede="ten.lede"><Tenants searchParams={searchParams} /></Col>
+      </Duo>
     </>
   );
 }
@@ -30,11 +32,12 @@ async function Tenants({ searchParams }: Pick<Props, "searchParams">) {
     .filter((t) => !q || [t.name, t.mobile, t.lease?.unitNumber].some((v) => v?.toLowerCase().includes(q.toLowerCase())));
   return (
     <>
-      <form className="search" role="search">
+      {tenants.length === 0 && !ctx.scope && <ColLink href="/dashboard/import" k="nav.import" />}
+      {tenants.length > 0 && <form className="search" role="search">
         <label className="form-field"><span className="form-label"><T k="ten.search" /></span><input name="q" defaultValue={q} /></label>
         <button className="btn btn-quiet" type="submit"><T k="ten.searchGo" /></button>
-      </form>
-      {rows.length === 0 && <Empty k="ten.empty" />}
+      </form>}
+      {tenants.length === 0 ? <Start k="ten.none" steps={["con.how1", "con.how2", "ten.how3"]} /> : rows.length === 0 && <Empty k="ten.empty" />}
       <ul className="rows">
         {rows.map((t) => (
           <li key={t.id}>

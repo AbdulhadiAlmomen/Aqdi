@@ -1,6 +1,6 @@
 import { removeFile, uploadDocument } from "@/app/actions/office";
 import { ActionForm, Select } from "@/components/ActionForm";
-import { Day, Empty, Field, Reveal, Two } from "@/components/office";
+import { Day, Field, Reveal, Start, Two } from "@/components/office";
 import { FILE_KINDS } from "@/db/schema";
 import { officeContext } from "@/lib/dal";
 import { isDemoAccount } from "@/lib/demo-account";
@@ -29,8 +29,7 @@ export async function Documents() {
           </ActionForm>
         </Reveal>
       )}
-      <p className="dash-muted sec-note"><T k="doc.used" vars={{ used: mb(space.used), quota: mb(space.quota) }} /></p>
-      {files.length === 0 && <Empty k="doc.empty" />}
+      {files.length === 0 && <Start k="doc.empty" steps={["doc.how1", "doc.how2", "doc.how3"]} />}
       <ul className="rows">
         {files.map((f) => (
           <li key={f.id} className="row">
@@ -50,6 +49,7 @@ export async function Documents() {
           </li>
         ))}
       </ul>
+      {files.length > 0 && <p className="col-foot"><T k="doc.used" vars={{ used: mb(space.used), quota: mb(space.quota) }} /></p>}
     </>
   );
 }

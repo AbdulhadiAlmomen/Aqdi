@@ -46,14 +46,31 @@ export const PageHead = ({ title, back, action }: { title: MessageKey; back?: { 
   </header>
 );
 
-// Two related lists next to each other (one under the other when there's no room). Inside a column,
-// the first "add" button moves up beside the column's title: see .col in globals.css.
-export const Duo = ({ children }: { children: ReactNode }) => <div className="duo">{children}</div>;
-export const Col = ({ title, children }: { title: MessageKey; children: ReactNode }) => (
+// Two related panels next to each other (one under the other when there's no room). `tint` is the
+// section's color from the sidebar.
+export const Duo = ({ tint, children }: { tint?: string; children: ReactNode }) => <div className="duo" data-tint={tint}>{children}</div>;
+
+// A white panel: its title, one line on what it's for, then the list. The first "add" button
+// inside moves up beside the title: see .col in globals.css.
+export const Col = ({ title, lede, count, children }: { title: MessageKey; lede?: MessageKey; count?: number; children: ReactNode }) => (
   <section className="col">
-    <h2 className="dash-h2"><T k={title} /></h2>
+    <h2 className="dash-h2"><T k={title} />{!!count && <span className="sec-count">{count}</span>}</h2>
+    {lede && <p className="col-lede"><T k={lede} /></p>}
     {children}
   </section>
+);
+
+// The one button of a panel that leads to another page instead of opening a form.
+export const ColLink = ({ href, k }: { href: string; k: MessageKey }) => (
+  <p className="page-action"><Link href={href} className="btn btn-primary btn-sm"><T k={k} /></Link></p>
+);
+
+// An empty list explains itself: what to do here and what happens next, before any click.
+export const Start = ({ k, steps }: { k: MessageKey; steps: MessageKey[] }) => (
+  <div className="start">
+    <h3><T k={k} /></h3>
+    <ol>{steps.map((s) => <li key={s}><T k={s} /></li>)}</ol>
+  </div>
 );
 
 export function Section({ title, count, children, action }: { title: MessageKey; count?: number; children: ReactNode; action?: ReactNode }) {
@@ -77,7 +94,10 @@ export const Empty = ({ k }: { k: MessageKey }) => <p className="op-empty"><T k=
 export function Reveal({ label, children, quiet, open }: { label: MessageKey; children: ReactNode; quiet?: boolean; open?: boolean }) {
   return (
     <details className={`reveal${quiet ? " is-quiet" : ""}`} open={open}>
-      <summary className={quiet ? "reveal-link" : "btn btn-primary btn-sm"}><T k={label} /></summary>
+      <summary className={quiet ? "reveal-link" : "btn btn-primary btn-sm"}>
+        <span className="when-shut"><T k={label} /></span>
+        <span className="when-open"><T k="common.close" /></span>
+      </summary>
       <div className="reveal-body">{children}</div>
     </details>
   );

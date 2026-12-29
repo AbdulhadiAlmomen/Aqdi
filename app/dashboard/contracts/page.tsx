@@ -2,7 +2,7 @@ import Link from "next/link";
 import { DualDate } from "@/components/DualDate";
 import { Documents } from "@/components/dash/documents";
 import { Renewals } from "@/components/dash/renewals";
-import { Col, Duo, Empty, PageHead, Sar, Status, Tabs, Two } from "@/components/office";
+import { Col, ColLink, Duo, Empty, PageHead, Sar, Start, Status, Tabs, Two } from "@/components/office";
 import { officeContext } from "@/lib/dal";
 import { T } from "@/lib/i18n";
 import { addDays, riyadhDay } from "@/lib/office/context";
@@ -14,11 +14,11 @@ export default function ContractsPage({ searchParams }: Props) {
   return (
     <>
       <PageHead title="nav.contracts" />
-      <Duo>
-        <Col title="overview.allContracts"><Contracts searchParams={searchParams} /></Col>
+      <Duo tint="contracts">
+        <Col title="overview.allContracts" lede="con.lede"><Contracts searchParams={searchParams} /></Col>
         <div className="col-stack">
           <Renewals />
-          <Col title="nav.documents"><Documents /></Col>
+          <Col title="nav.documents" lede="doc.lede"><Documents /></Col>
         </div>
       </Duo>
     </>
@@ -36,7 +36,7 @@ async function Contracts({ searchParams }: Pick<Props, "searchParams">) {
   const rows = show === "all" ? all : all.filter((c) => c.state === show);
   return (
     <>
-      {!ctx.scope && <p className="page-action"><Link href="/dashboard/import" className="btn btn-primary btn-sm"><T k="nav.import" /></Link></p>}
+      {!ctx.scope && <ColLink href="/dashboard/import" k="nav.import" />}
       {all.length > 0 && <Tabs
         current={show}
         items={[
@@ -44,7 +44,9 @@ async function Contracts({ searchParams }: Pick<Props, "searchParams">) {
           ...STATES.filter((s) => s === show || all.some((c) => c.state === s)).map((s) => ({ value: s, href: `/dashboard/contracts?show=${s}`, label: <><T k={`lease.${s}`} /> ({all.filter((c) => c.state === s).length})</> })),
         ]}
       />}
-      {rows.length === 0 ? (
+      {all.length === 0 ? (
+        <Start k="con.none" steps={["con.how1", "con.how2", "con.how3"]} />
+      ) : rows.length === 0 ? (
         <Empty k="con.empty" />
       ) : (
         <ul className="rows">

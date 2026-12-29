@@ -18,7 +18,6 @@ export async function Team() {
   return (
     <>
       {locked && <p className="notice"><T k="op.demoOff" /></p>}
-      <p className="dash-muted sec-note"><T k="team.adminMeans" /></p>
       <ul className="rows">
         {members.map((m) => {
           const own = assignments.filter((a) => a.membershipId === m.id).map((a) => a.buildingId);
@@ -55,7 +54,7 @@ export async function Team() {
       </ul>
       {!locked && (
         <Section title="team.invite">
-          <div className="dash-card stack">
+          <div className="stack">
             <p className="dash-muted"><T k="team.inviteBody" /></p>
             <InviteForm action={inviteMember} text={both("team.waText", { office: member.officeName, link: "{link}" })}>
               <Field label="common.role"><Select name="role" options={roles} defaultValue="staff" /></Field>

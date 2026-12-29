@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { createTask, removeTask, toggleTask } from "@/app/actions/office";
 import { ActionForm, DateInput, Select } from "@/components/ActionForm";
 import { DualDate } from "@/components/DualDate";
-import { Empty, Field, Reveal, Two } from "@/components/office";
+import { Field, Reveal, Start, Two } from "@/components/office";
 import { officeContext } from "@/lib/dal";
 import { T, type MessageKey } from "@/lib/i18n";
 import { addDays, riyadhDay } from "@/lib/office/context";
@@ -19,7 +19,8 @@ const Group = ({ k, n, children }: { k: MessageKey; n: number; children: ReactNo
     <div className="group"><h3><T k={k} /></h3>{children}</div>
   );
 
-export async function Tasks() {
+export async function Tasks({ searchParams }: Pick<PageProps<"/dashboard/maintenance">, "searchParams">) {
+  const { add } = await searchParams;
   const { db, ctx } = await officeContext();
   const [tasks, requests, members, buildings] = await Promise.all([listTasks(db, ctx), listRequests(db, ctx), listMembers(db, ctx), listBuildings(db, ctx)]);
   const day = riyadhDay();
@@ -40,8 +41,8 @@ export async function Tasks() {
 
   return (
     <>
-      <Reveal label="task.add">
-        <ActionForm action={createTask} submit="task.add" reset>
+      <Reveal label="task.add" open={add === "task"}>
+        <ActionForm action={createTask} submit="task.save" reset>
           <Field label="task.title" wide><input name="title" /></Field>
           <Field label="req.assignee"><Select name="assigneeId" options={people(members)} empty={both("common.none")} defaultValue={ctx.memberId} /></Field>
           <Field label="task.due"><DateInput name="dueDate" defaultValue={day} /></Field>
@@ -49,7 +50,7 @@ export async function Tasks() {
           <Field label="task.details" optional wide><textarea name="details" rows={2} /></Field>
         </ActionForm>
       </Reveal>
-      {all.length === 0 && <Empty k="task.empty" />}
+      {all.length === 0 && <Start k="task.empty" steps={["task.how1", "task.how2", "task.how3"]} />}
       {groups.filter(([, list]) => list.length).map(([k, list]) => (
         <Group key={k} k={k} n={list.length}>
           <ul className="rows">
