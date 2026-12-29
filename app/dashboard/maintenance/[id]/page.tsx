@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { changeRequest, createCost } from "@/app/actions/office";
 import { ActionForm, DateInput, Select } from "@/components/ActionForm";
 import { DualDate } from "@/components/DualDate";
@@ -17,9 +16,7 @@ export default function RequestPage({ params }: Props) {
   return (
     <>
       <p className="back"><Link href="/dashboard/maintenance"><T k="req.back" /></Link></p>
-      <Suspense fallback={<p className="dash-loading"><T k="dashboard.loading" /></p>}>
         <RequestDetails params={params} />
-      </Suspense>
     </>
   );
 }

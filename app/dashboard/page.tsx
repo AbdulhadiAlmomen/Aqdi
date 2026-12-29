@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { Sar, Section } from "@/components/office";
 import { currentOffice, officeContext } from "@/lib/dal";
 import { T, type MessageKey } from "@/lib/i18n";
@@ -11,9 +10,7 @@ import { badges } from "@/lib/office/work";
 export default function DashboardPage() {
   return (
     // The page frame is static; the signed-in part streams in once the session is checked.
-    <Suspense fallback={<p className="dash-loading"><T k="dashboard.loading" /></p>}>
       <OfficeOverview />
-    </Suspense>
   );
 }
 
@@ -30,9 +27,9 @@ async function OfficeOverview() {
   const todo: { k: MessageKey; n: number; href: string }[] = [
     { k: "overview.newRequests" as const, n: counts.requests, href: "/dashboard/maintenance" },
     { k: "overview.unread" as const, n: counts.messages, href: "/dashboard/messages" },
-    { k: "overview.approvals" as const, n: counts.approvals, href: "/dashboard/costs" },
-    { k: "overview.tasks" as const, n: counts.tasks, href: "/dashboard/tasks" },
-    { k: "overview.ending" as const, n: ending.length, href: "/dashboard/renewals" },
+    { k: "overview.approvals" as const, n: counts.approvals, href: "/dashboard/money" },
+    { k: "overview.tasks" as const, n: counts.tasks, href: "/dashboard/maintenance" },
+    { k: "overview.ending" as const, n: ending.length, href: "/dashboard/contracts" },
   ].filter((t) => t.n > 0);
 
   return (
@@ -84,7 +81,7 @@ async function OfficeOverview() {
         <div className="dash-card">
           <h2><T k="overview.rentMonth" /></h2>
           <p className="dash-big"><Sar n={rent} /></p>
-          <p className="dash-muted"><Link href="/dashboard/rent" className="dash-link"><T k="rent.next12" /></Link></p>
+          <p className="dash-muted"><Link href="/dashboard/money" className="dash-link"><T k="rent.next12" /></Link></p>
         </div>
         <div className="dash-card">
           <h2><T k="dashboard.contracts" /></h2>

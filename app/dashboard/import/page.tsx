@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Suspense } from "react";
+import { PageHead } from "@/components/office";
 import { currentOffice } from "@/lib/dal";
 import { T } from "@/lib/i18n";
 import { FREE_CONTRACT_LIMIT } from "@/lib/offices";
@@ -12,15 +12,11 @@ export default function ImportPage() {
   return (
     <>
 
-        <h1>
-          <T k="import.title" />
-        </h1>
+        <PageHead title="import.title" back={{ href: "/dashboard/contracts", k: "nav.contracts" }} />
         <p className="dash-lede">
           <T k="import.subtitle" />
         </p>
-        <Suspense fallback={<p className="dash-loading"><T k="dashboard.loading" /></p>}>
           <ImportGate />
-        </Suspense>
     </>
   );
 }

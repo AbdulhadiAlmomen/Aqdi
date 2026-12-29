@@ -1,8 +1,9 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { createTask, removeTask, toggleTask } from "@/app/actions/office";
 import { ActionForm, DateInput, Select } from "@/components/ActionForm";
 import { DualDate } from "@/components/DualDate";
-import { Empty, Field, OfficePage, Reveal, Section, Two } from "@/components/office";
+import { Empty, Field, Reveal, Two } from "@/components/office";
 import { officeContext } from "@/lib/dal";
 import { T, type MessageKey } from "@/lib/i18n";
 import { addDays, riyadhDay } from "@/lib/office/context";
@@ -10,15 +11,15 @@ import { both, buildingOptions, buildingText, people } from "@/lib/office/labels
 import { listBuildings } from "@/lib/office/properties";
 import { listMembers, listRequests, listTasks } from "@/lib/office/work";
 
-export default function TasksPage() {
-  return (
-    <OfficePage>
-      <Tasks />
-    </OfficePage>
+// Finished tasks stay folded.
+const Group = ({ k, n, children }: { k: MessageKey; n: number; children: ReactNode }) =>
+  k === "task.done" ? (
+    <details className="fold"><summary><T k={k} /> ({n})</summary>{children}</details>
+  ) : (
+    <div className="group"><h3><T k={k} /></h3>{children}</div>
   );
-}
 
-async function Tasks() {
+export async function Tasks() {
   const { db, ctx } = await officeContext();
   const [tasks, requests, members, buildings] = await Promise.all([listTasks(db, ctx), listRequests(db, ctx), listMembers(db, ctx), listBuildings(db, ctx)]);
   const day = riyadhDay();
@@ -50,7 +51,7 @@ async function Tasks() {
       </Reveal>
       {all.length === 0 && <Empty k="task.empty" />}
       {groups.filter(([, list]) => list.length).map(([k, list]) => (
-        <Section key={k} title={k} count={list.length}>
+        <Group key={k} k={k} n={list.length}>
           <ul className="rows">
             {list.map((t) => (
               <li key={t.id} className={`row${t.doneAt ? " is-done" : ""}`}>
@@ -75,7 +76,7 @@ async function Tasks() {
               </li>
             ))}
           </ul>
-        </Section>
+        </Group>
       ))}
     </>
   );

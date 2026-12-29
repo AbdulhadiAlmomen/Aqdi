@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { publishAnnouncement, removeAnnouncement } from "@/app/actions/office";
 import { ActionForm, Select } from "@/components/ActionForm";
-import { Day, Empty, Field, OfficePage, Reveal, Section, Two } from "@/components/office";
+import { Col, Day, Duo, Empty, Field, PageHead, Reveal, Two } from "@/components/office";
 import { officeContext } from "@/lib/dal";
 import { T } from "@/lib/i18n";
 import { both, buildingOptions, buildingText } from "@/lib/office/labels";
@@ -10,9 +10,10 @@ import { listAnnouncements, listChats } from "@/lib/office/work";
 
 export default function MessagesPage() {
   return (
-    <OfficePage>
+    <>
+      <PageHead title="nav.messages" />
       <Messages />
-    </OfficePage>
+    </>
   );
 }
 
@@ -24,14 +25,8 @@ async function Messages() {
   return (
     <>
       <p className="notice"><T k="msg.where" /></p>
-      <Reveal label="msg.newAnnounce">
-        <ActionForm action={publishAnnouncement} submit="msg.publish" reset>
-          <Field label="msg.to"><Select name="buildingId" options={buildingOptions(buildings)} empty={both(ctx.scope ? "common.choose" : "common.allBuildings")} /></Field>
-          <Field label="msg.title"><input name="title" /></Field>
-          <Field label="msg.body" wide><textarea name="body" rows={4} /></Field>
-        </ActionForm>
-      </Reveal>
-      <Section title="msg.chats">
+      <Duo>
+      <Col title="msg.chats">
         {started.length === 0 && <Empty k="msg.noChats" />}
         <ul className="rows">
           {started.map((c) => (
@@ -60,8 +55,15 @@ async function Messages() {
             </Reveal>
           </div>
         )}
-      </Section>
-      <Section title="msg.announce">
+      </Col>
+      <Col title="msg.announce">
+      <Reveal label="msg.newAnnounce">
+        <ActionForm action={publishAnnouncement} submit="msg.publish" reset>
+          <Field label="msg.to"><Select name="buildingId" options={buildingOptions(buildings)} empty={both(ctx.scope ? "common.choose" : "common.allBuildings")} /></Field>
+          <Field label="msg.title"><input name="title" /></Field>
+          <Field label="msg.body" wide><textarea name="body" rows={4} /></Field>
+        </ActionForm>
+      </Reveal>
         {notices.length === 0 && <Empty k="msg.noAnnounce" />}
         <ul className="rows">
           {notices.map((n) => (
@@ -75,7 +77,8 @@ async function Messages() {
             </li>
           ))}
         </ul>
-      </Section>
+      </Col>
+      </Duo>
     </>
   );
 }

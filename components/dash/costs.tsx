@@ -2,7 +2,7 @@ import Link from "next/link";
 import { approveCost, askOwner, createCost, rejectCost, removeCost } from "@/app/actions/office";
 import { ActionForm, DateInput, LinkBox, Select } from "@/components/ActionForm";
 import { DualDate } from "@/components/DualDate";
-import { Empty, Field, money, OfficePage, Reveal, Sar, Section, Status, Two } from "@/components/office";
+import { Empty, Field, money, Reveal, Sar, Section, Status, Two } from "@/components/office";
 import { COST_CATEGORIES } from "@/db/schema";
 import { currentOffice, officeContext } from "@/lib/dal";
 import { T } from "@/lib/i18n";
@@ -11,20 +11,11 @@ import { both, buildingOptions, buildingText, optionsOf } from "@/lib/office/lab
 import { listBuildings } from "@/lib/office/properties";
 import { approvalToken, listCosts } from "@/lib/office/work";
 
-export default function CostsPage() {
-  return (
-    <OfficePage>
-      <Costs />
-    </OfficePage>
-  );
-}
-
-async function Costs() {
+export async function Costs() {
   const { db, ctx } = await officeContext();
   const { data, member } = await currentOffice();
   const [costs, buildings, office] = await Promise.all([listCosts(db, ctx), listBuildings(db, ctx), data.office()]);
   const day = riyadhDay();
-  const spent = (prefix: string) => costs.filter((c) => (c.status === "logged" || c.status === "approved") && c.costDate.startsWith(prefix)).reduce((n, c) => n + Number(c.amount), 0);
   const admin = ctx.role === "admin";
   // An admin decides waiting costs at the top of the page; everyone else just sees their status.
   const waiting = admin ? costs.filter((c) => c.status === "pending") : [];
@@ -63,10 +54,6 @@ async function Costs() {
         </ul>
       </Section>
       )}
-      <div className="dash-stats is-two">
-        <div className="dash-card"><h2><T k="cost.month" /></h2><p className="dash-big neg"><Sar n={-spent(day.slice(0, 7))} /></p></div>
-        <div className="dash-card"><h2><T k="cost.year" /></h2><p className="dash-big neg"><Sar n={-spent(day.slice(0, 4))} /></p></div>
-      </div>
       <Reveal label="cost.add">
         <ActionForm action={createCost} submit="cost.add" reset>
           <Field label="cost.what"><input name="description" /></Field>

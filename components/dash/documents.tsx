@@ -1,6 +1,6 @@
 import { removeFile, uploadDocument } from "@/app/actions/office";
 import { ActionForm, Select } from "@/components/ActionForm";
-import { Day, Empty, Field, OfficePage, Reveal, Two } from "@/components/office";
+import { Day, Empty, Field, Reveal, Two } from "@/components/office";
 import { FILE_KINDS } from "@/db/schema";
 import { officeContext } from "@/lib/dal";
 import { isDemoAccount } from "@/lib/demo-account";
@@ -9,17 +9,9 @@ import { listFiles, usedBytes } from "@/lib/office/files";
 import { both, buildingOptions, buildingText, optionsOf, people } from "@/lib/office/labels";
 import { listBuildings, listTenants } from "@/lib/office/properties";
 
-export default function DocumentsPage() {
-  return (
-    <OfficePage>
-      <Documents />
-    </OfficePage>
-  );
-}
-
 const mb = (n: number) => (n / 1024 / 1024).toFixed(n < 10_485_760 ? 1 : 0);
 
-async function Documents() {
+export async function Documents() {
   const { db, ctx, member } = await officeContext();
   const [files, tenants, buildings, space] = await Promise.all([listFiles(db, ctx), listTenants(db, ctx), listBuildings(db, ctx), usedBytes(db, ctx.officeId)]);
   return (

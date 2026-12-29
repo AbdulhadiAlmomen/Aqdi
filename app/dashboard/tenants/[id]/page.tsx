@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { createTenantLink, saveTenant, stopTenantLink } from "@/app/actions/office";
 import { ActionForm, LinkBox } from "@/components/ActionForm";
 import { DualDate } from "@/components/DualDate";
@@ -17,9 +16,7 @@ export default function TenantPage({ params }: Props) {
   return (
     <>
       <p className="back"><Link href="/dashboard/tenants"><T k="nav.tenants" /></Link></p>
-      <Suspense fallback={<p className="dash-loading"><T k="dashboard.loading" /></p>}>
         <Tenant params={params} />
-      </Suspense>
     </>
   );
 }

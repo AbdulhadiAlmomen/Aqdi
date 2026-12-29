@@ -1,18 +1,10 @@
 import { removeOwner, saveOwner } from "@/app/actions/office";
 import { ActionForm } from "@/components/ActionForm";
-import { Empty, Field, OfficePage, Reveal, Two } from "@/components/office";
+import { Empty, Field, Reveal, Two } from "@/components/office";
 import { adminContext } from "@/lib/dal";
 import { T } from "@/lib/i18n";
 import { buildingText } from "@/lib/office/labels";
 import { listBuildings, listOwners } from "@/lib/office/properties";
-
-export default function OwnersPage() {
-  return (
-    <OfficePage>
-      <Owners />
-    </OfficePage>
-  );
-}
 
 type Owner = Awaited<ReturnType<typeof listOwners>>[number];
 const OwnerFields = ({ o }: { o?: Owner }) => (
@@ -23,7 +15,7 @@ const OwnerFields = ({ o }: { o?: Owner }) => (
   </>
 );
 
-async function Owners() {
+export async function Owners() {
   const { db, ctx } = await adminContext();
   const [owners, buildings] = await Promise.all([listOwners(db, ctx), listBuildings(db, ctx)]);
 

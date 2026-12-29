@@ -561,5 +561,8 @@
   "nav.properties": "العقارات",
   "nav.money": "المالية",
   "nav.general": "عام",
-  "msg.newChat": "مراسلة مستأجر آخر"
+  "msg.newChat": "مراسلة مستأجر آخر",
+  "money.rent12": "الإيجار المتوقع خلال 12 شهرًا",
+  "money.costsMonth": "تكاليف هذا الشهر",
+  "money.costsYear": "تكاليف هذه السنة"
 }

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { createRequest } from "@/app/actions/office";
 import { ActionForm, Select } from "@/components/ActionForm";
-import { Day, Empty, Field, OfficePage, Reveal, Status, Tabs, Two } from "@/components/office";
+import { Tasks } from "@/components/dash/tasks";
+import { Col, Day, Duo, Empty, Field, PageHead, Reveal, Status, Tabs, Two } from "@/components/office";
 import { REQUEST_CATEGORIES } from "@/db/schema";
 import { officeContext } from "@/lib/dal";
 import { T } from "@/lib/i18n";
@@ -12,9 +13,13 @@ import { listMembers, listRequests } from "@/lib/office/work";
 type Props = PageProps<"/dashboard/maintenance">;
 export default function MaintenancePage({ searchParams }: Props) {
   return (
-    <OfficePage>
-      <Requests searchParams={searchParams} />
-    </OfficePage>
+    <>
+      <PageHead title="nav.work" />
+      <Duo>
+        <Col title="nav.maintenance"><Requests searchParams={searchParams} /></Col>
+        <Col title="nav.tasks"><Tasks /></Col>
+      </Duo>
+    </>
   );
 }
 
@@ -42,13 +47,13 @@ async function Requests({ searchParams }: Pick<Props, "searchParams">) {
           <Field label="common.photo" optional><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" /></Field>
         </ActionForm>
       </Reveal>
-      <Tabs
+      {requests.length > open.length && <Tabs
         current={show}
         items={[
           { value: "open", href: "/dashboard/maintenance", label: <><T k="req.open" /> ({open.length})</> },
           { value: "done", href: "/dashboard/maintenance?show=done", label: <><T k="req.st.done" /> ({requests.length - open.length})</> },
         ]}
-      />
+      />}
       {rows.length === 0 && <Empty k="req.empty" />}
       <ul className="rows">
         {rows.map((r) => (

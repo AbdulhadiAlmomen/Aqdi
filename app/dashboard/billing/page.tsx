@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { PageHead } from "@/components/office";
 import { currentOffice } from "@/lib/dal";
 import { RichT } from "@/components/Legal";
 import { messages, T } from "@/lib/i18n";
@@ -13,9 +13,8 @@ import { DemoChargeForm } from "./DemoChargeForm";
 export default function BillingPage({ searchParams }: PageProps<"/dashboard/billing">) {
   return (
     <>
-        <Suspense fallback={<p className="dash-loading"><T k="dashboard.loading" /></p>}>
-          <BillingContent searchParams={searchParams} />
-        </Suspense>
+          <PageHead title="billing.title" back={{ href: "/dashboard/settings", k: "nav.settings" }} />
+        <BillingContent searchParams={searchParams} />
     </>
   );
 }

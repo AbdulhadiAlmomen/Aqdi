@@ -1,6 +1,7 @@
 import { removeBuilding, removeUnit, saveBuilding, saveUnit } from "@/app/actions/office";
 import { ActionForm, Select } from "@/components/ActionForm";
-import { Empty, Field, OfficePage, Reveal, Status, Two } from "@/components/office";
+import { Owners } from "@/components/dash/owners";
+import { Col, Duo, Empty, Field, PageHead, Reveal, Status, Two } from "@/components/office";
 import Link from "next/link";
 import { officeContext } from "@/lib/dal";
 import { T, type MessageKey } from "@/lib/i18n";
@@ -10,11 +11,17 @@ import { leaseState, listBuildings, listContracts, listOwners, listUnits } from 
 
 export default function BuildingsPage() {
   return (
-    <OfficePage>
-      <Buildings />
-    </OfficePage>
+    <>
+      <PageHead title="nav.properties" />
+      <Duo>
+        <Col title="nav.buildings"><Buildings /></Col>
+        <OwnersCol />
+      </Duo>
+    </>
   );
 }
+
+const OwnersCol = async () => ((await officeContext()).ctx.role === "admin" ? <Col title="nav.owners"><Owners /></Col> : null);
 
 type Building = Awaited<ReturnType<typeof listBuildings>>[number];
 type Unit = Awaited<ReturnType<typeof listUnits>>[number];

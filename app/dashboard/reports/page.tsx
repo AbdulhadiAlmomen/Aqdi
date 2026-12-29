@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Empty, OfficePage, Sar, Section, Tabs, Two } from "@/components/office";
+import { Empty, PageHead, Sar, Section, Tabs, Two } from "@/components/office";
 import { adminContext } from "@/lib/dal";
 import { T, type MessageKey } from "@/lib/i18n";
 import { buildingText, unitText } from "@/lib/office/labels";
@@ -8,9 +8,10 @@ import { officeReport } from "@/lib/office/reports";
 type Props = PageProps<"/dashboard/reports">;
 export default function ReportsPage({ searchParams }: Props) {
   return (
-    <OfficePage>
+    <>
+      <PageHead title="nav.reports" back={{ href: "/dashboard/money", k: "nav.money" }} />
       <Reports searchParams={searchParams} />
-    </OfficePage>
+    </>
   );
 }
 

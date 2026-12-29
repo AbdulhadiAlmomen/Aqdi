@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Suspense, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { DualDate } from "@/components/DualDate";
 import { T, type MessageKey } from "@/lib/i18n";
 import { riyadhDay } from "@/lib/office/context";
@@ -35,9 +35,25 @@ export function MonthName({ month }: { month: string }) {
   );
 }
 
-// Every office page: the layout draws its title and tabs, the signed-in part streams in.
-export const OfficePage = ({ children }: { children: ReactNode }) => (
-  <Suspense fallback={<p className="dash-loading"><T k="dashboard.loading" /></p>}>{children}</Suspense>
+// Page title, with a way back when the page isn't in the sidebar, and one action beside it.
+export const PageHead = ({ title, back, action }: { title: MessageKey; back?: { href: string; k: MessageKey }; action?: ReactNode }) => (
+  <header className="page-head">
+    <div>
+      {back && <p className="back"><Link href={back.href}><T k={back.k} /></Link></p>}
+      <h1><T k={title} /></h1>
+    </div>
+    {action}
+  </header>
+);
+
+// Two related lists next to each other (one under the other when there's no room). Inside a column,
+// the first "add" button moves up beside the column's title: see .col in globals.css.
+export const Duo = ({ children }: { children: ReactNode }) => <div className="duo">{children}</div>;
+export const Col = ({ title, children }: { title: MessageKey; children: ReactNode }) => (
+  <section className="col">
+    <h2 className="dash-h2"><T k={title} /></h2>
+    {children}
+  </section>
 );
 
 export function Section({ title, count, children, action }: { title: MessageKey; count?: number; children: ReactNode; action?: ReactNode }) {

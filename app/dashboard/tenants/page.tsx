@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Empty, OfficePage, Two } from "@/components/office";
+import { Empty, PageHead, Two } from "@/components/office";
 import { officeContext } from "@/lib/dal";
 import { T } from "@/lib/i18n";
 import { riyadhDay } from "@/lib/office/context";
@@ -9,9 +9,10 @@ import { listContracts, listTenants } from "@/lib/office/properties";
 type Props = PageProps<"/dashboard/tenants">;
 export default function TenantsPage({ searchParams }: Props) {
   return (
-    <OfficePage>
+    <>
+      <PageHead title="nav.tenants" />
       <Tenants searchParams={searchParams} />
-    </OfficePage>
+    </>
   );
 }
 

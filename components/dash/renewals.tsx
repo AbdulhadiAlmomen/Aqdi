@@ -2,20 +2,12 @@ import Link from "next/link";
 import { acceptOffer, beginMoveOut, offerRenewal, saveMoveOut, stopMoveOut, withdrawOffer } from "@/app/actions/office";
 import { ActionForm, DateInput } from "@/components/ActionForm";
 import { DualDate } from "@/components/DualDate";
-import { EjarLink, Empty, Field, OfficePage, Reveal, Sar, Section, Status, Two } from "@/components/office";
+import { EjarLink, Empty, Field, Reveal, Sar, Section, Status, Two } from "@/components/office";
 import { officeContext } from "@/lib/dal";
 import { T, type MessageKey } from "@/lib/i18n";
 import { addDays, riyadhDay } from "@/lib/office/context";
 import { buildingText, unitText } from "@/lib/office/labels";
 import { listContracts, listMoveOuts, listOffers, type ContractRow } from "@/lib/office/properties";
-
-export default function RenewalsPage() {
-  return (
-    <OfficePage>
-      <Renewals />
-    </OfficePage>
-  );
-}
 
 const Who = ({ c }: { c: ContractRow }) => (
   <>
@@ -24,7 +16,7 @@ const Who = ({ c }: { c: ContractRow }) => (
   </>
 );
 
-async function Renewals() {
+export async function Renewals() {
   const { db, ctx } = await officeContext();
   const [contracts, offers, moves] = await Promise.all([listContracts(db, ctx), listOffers(db, ctx), listMoveOuts(db, ctx)]);
   const day = riyadhDay();
@@ -99,8 +91,8 @@ async function Renewals() {
         </ul>
       </Section>
 
+      {moves.length > 0 && (
       <Section title="ren.moveOuts" count={moves.length}>
-        {moves.length === 0 && <Empty k="ren.noMoves" />}
         <ul className="rows">
           {moves.map((m) => {
             const c = contracts.find((x) => x.id === m.contractId)!;
@@ -125,6 +117,7 @@ async function Renewals() {
           })}
         </ul>
       </Section>
+      )}
     </>
   );
 }

@@ -1,6 +1,6 @@
 import { changeMember, dropInvite, dropMember, inviteMember } from "@/app/actions/office";
 import { ActionForm, InviteForm, Select } from "@/components/ActionForm";
-import { Day, Field, OfficePage, Reveal, Section, Two } from "@/components/office";
+import { Day, Field, Reveal, Section, Two } from "@/components/office";
 import { MEMBERSHIP_ROLES } from "@/db/schema";
 import { adminContext } from "@/lib/dal";
 import { isDemoAccount } from "@/lib/demo-account";
@@ -10,15 +10,7 @@ import { listBuildings } from "@/lib/office/properties";
 import { listAssignments, pendingInvites } from "@/lib/office/team";
 import { listMembers } from "@/lib/office/work";
 
-export default function TeamPage() {
-  return (
-    <OfficePage>
-      <Team />
-    </OfficePage>
-  );
-}
-
-async function Team() {
+export async function Team() {
   const { db, ctx, member } = await adminContext();
   const [members, buildings, assignments, invites] = await Promise.all([listMembers(db, ctx), listBuildings(db, ctx), listAssignments(db, ctx), pendingInvites(db, ctx)]);
   const roles = optionsOf("dashboard.role", MEMBERSHIP_ROLES);

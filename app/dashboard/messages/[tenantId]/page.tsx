@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { readChat, sendChat } from "@/app/actions/office";
 import { ActionForm, ChatEnd } from "@/components/ActionForm";
 import { Day, Field } from "@/components/office";
@@ -14,9 +13,7 @@ export default function ChatPage({ params }: Props) {
   return (
     <>
       <p className="back"><Link href="/dashboard/messages"><T k="msg.back" /></Link></p>
-      <Suspense fallback={<p className="dash-loading"><T k="dashboard.loading" /></p>}>
         <Chat params={params} />
-      </Suspense>
     </>
   );
 }

@@ -561,5 +561,8 @@
   "nav.properties": "Properties",
   "nav.money": "Money",
   "nav.general": "General",
-  "msg.newChat": "Message another tenant"
+  "msg.newChat": "Message another tenant",
+  "money.rent12": "Expected rent, next 12 months",
+  "money.costsMonth": "Costs this month",
+  "money.costsYear": "Costs this year"
 }

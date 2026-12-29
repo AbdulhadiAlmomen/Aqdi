@@ -1,15 +1,38 @@
+import Link from "next/link";
 import { changePassword, saveSettings } from "@/app/actions/office";
 import { ActionForm } from "@/components/ActionForm";
-import { Field, OfficePage, Section } from "@/components/office";
+import { Team } from "@/components/dash/team";
+import { Col, Duo, Field, PageHead, Section } from "@/components/office";
 import { currentOffice } from "@/lib/dal";
 import { isDemoAccount } from "@/lib/demo-account";
 import { T } from "@/lib/i18n";
 
 export default function SettingsPage() {
   return (
-    <OfficePage>
-      <Settings />
-    </OfficePage>
+    <>
+      <PageHead title="nav.settings" />
+      <Duo>
+        <div className="col-stack"><Settings /></div>
+        <AdminCol />
+      </Duo>
+    </>
+  );
+}
+
+async function AdminCol() {
+  const { member, data } = await currentOffice();
+  if (member.role !== "admin") return null;
+  const paid = (await data.office())?.paid;
+  return (
+    <div className="col-stack">
+      <Col title="nav.team"><Team /></Col>
+      <Col title="nav.billing">
+        <Link href="/dashboard/billing" className="row">
+          <span className="row-main"><b><T k={paid ? "dashboard.paidPlan" : "dashboard.upgrade"} /></b></span>
+          <i className="chev" aria-hidden="true" />
+        </Link>
+      </Col>
+    </div>
   );
 }
 

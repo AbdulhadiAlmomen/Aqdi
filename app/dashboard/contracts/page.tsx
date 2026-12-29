@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { DualDate } from "@/components/DualDate";
-import { Empty, OfficePage, Sar, Status, Tabs, Two } from "@/components/office";
+import { Documents } from "@/components/dash/documents";
+import { Renewals } from "@/components/dash/renewals";
+import { Col, Duo, Empty, PageHead, Sar, Status, Tabs, Two } from "@/components/office";
 import { officeContext } from "@/lib/dal";
 import { T } from "@/lib/i18n";
 import { addDays, riyadhDay } from "@/lib/office/context";
@@ -10,9 +12,16 @@ import { leaseState, listContracts } from "@/lib/office/properties";
 type Props = PageProps<"/dashboard/contracts">;
 export default function ContractsPage({ searchParams }: Props) {
   return (
-    <OfficePage>
-      <Contracts searchParams={searchParams} />
-    </OfficePage>
+    <>
+      <PageHead title="nav.contracts" />
+      <Duo>
+        <Col title="overview.allContracts"><Contracts searchParams={searchParams} /></Col>
+        <div className="col-stack">
+          <Renewals />
+          <Col title="nav.documents"><Documents /></Col>
+        </div>
+      </Duo>
+    </>
   );
 }
 
@@ -28,13 +37,13 @@ async function Contracts({ searchParams }: Pick<Props, "searchParams">) {
   return (
     <>
       {!ctx.scope && <p className="page-action"><Link href="/dashboard/import" className="btn btn-primary btn-sm"><T k="nav.import" /></Link></p>}
-      <Tabs
+      {all.length > 0 && <Tabs
         current={show}
         items={[
           { value: "all", href: "/dashboard/contracts", label: <><T k="common.all" /> ({all.length})</> },
           ...STATES.filter((s) => s === show || all.some((c) => c.state === s)).map((s) => ({ value: s, href: `/dashboard/contracts?show=${s}`, label: <><T k={`lease.${s}`} /> ({all.filter((c) => c.state === s).length})</> })),
         ]}
-      />
+      />}
       {rows.length === 0 ? (
         <Empty k="con.empty" />
       ) : (

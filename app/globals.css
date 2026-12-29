@@ -799,13 +799,10 @@ html[dir="rtl"] .dash-table td.cell-num[dir="ltr"] { text-align: right; }
 .billing-paid { display: grid; gap: 10px; justify-items: start; max-width: 560px; }
 
 /* Office sidebar (start side: right in Arabic, left in English) */
-.dash-shell { max-width: 1320px; display: grid; grid-template-columns: 1fr; align-items: start; }
 .dash-shell > .dash { min-width: 0; }
 /* Small text on office pages has to be easy to read: this gray passes 4.5:1 on every surface used here. */
 .dash-shell, .portal { --ink-3: #6f665f; }
-/* One color per section: on its sidebar icon and on its page title. */
-.tile { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--t-bg); color: var(--t-ink); }
-.tile svg { width: 21px; height: 21px; }
+/* One color per section, on its icon and on its sidebar link while you are there. */
 [data-tint="home"] { --t-bg: #ece6e1; --t-ink: #3b2f2a; }
 [data-tint="work"] { --t-bg: #f8e3d3; --t-ink: #8a4517; }
 [data-tint="messages"] { --t-bg: #dceaf0; --t-ink: #24566e; }
@@ -815,42 +812,65 @@ html[dir="rtl"] .dash-table td.cell-num[dir="ltr"] { text-align: right; }
 [data-tint="money"] { --t-bg: #dcecdb; --t-ink: #2a5f33; }
 [data-tint="settings"] { --t-bg: #e9e5df; --t-ink: #574f48; }
 
-.side-nav ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.side-link { display: flex; align-items: center; gap: 12px; padding: 8px; padding-inline-end: 14px; border-radius: 14px; color: var(--ink); font-size: 16px; font-weight: 500; text-decoration: none; line-height: 1.4; transition: background .15s, color .15s; }
-.side-link > span:nth-child(2) { flex: 1; }
-a.side-link:hover { background: var(--bg); }
-.side-link[aria-current="page"] { background: var(--palm); color: var(--palm-ink); font-weight: 700; }
-.side-link:focus-visible, .sec-tabs a:focus-visible { outline: 2px solid var(--clay); outline-offset: 2px; }
-.side-link small, .sec-tabs small { min-width: 22px; text-align: center; font-size: 13px; font-weight: 700; line-height: 22px; color: #fff; background: var(--red); padding: 0 6px; border-radius: 11px; }
+.side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; align-content: start; }
+.side .logo { font-size: 26px; }
+.side-link { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 12px; color: var(--ink); font-size: 16px; font-weight: 500; line-height: 1.4; text-decoration: none; }
+.side-link svg { flex: none; width: 23px; height: 23px; color: var(--t-ink); }
+.side-link > span { flex: 1; }
+.side-link:hover { background: var(--bg); }
+.side-link[aria-current="page"] { background: var(--t-bg); color: var(--t-ink); font-weight: 700; }
+.side-link:focus-visible { outline: 2px solid var(--clay); outline-offset: 2px; }
+.side-link small { min-width: 22px; text-align: center; font-size: 13px; font-weight: 700; line-height: 22px; color: #fff; background: var(--red); padding: 0 6px; border-radius: 11px; }
+.side-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.side-foot .btn { padding: 8px 14px; font-size: 15px; }
+.dash-shell .dash { min-width: 0; padding: 36px clamp(16px, 3.2vw, 48px) 72px; }
 @media (min-width: 960px) {
-  .dash-shell { grid-template-columns: 292px 1fr; gap: 40px; }
-  .side-nav { position: sticky; top: 100px; margin: 40px 0 24px; padding: 12px; min-height: 60px; max-height: calc(100vh - 120px); overflow-y: auto; border-radius: 24px; background: var(--surface); box-shadow: var(--shadow); }
+  .dash-shell { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: 100vh; }
+  .side { position: sticky; top: 0; height: 100vh; display: grid; grid-template-rows: auto 1fr auto; gap: 28px; padding: 26px 16px 20px; overflow-y: auto; background: var(--surface); border-inline-end: 1px solid var(--line); }
+  .side .logo { padding-inline: 10px; }
+  .side-foot { padding-top: 14px; border-top: 1px solid var(--line); }
+  .dash-shell .dash > * { max-width: 1360px; }
 }
-/* Narrow screens: the sections become one scrolling row above the page. */
+/* Narrow screens: logo and actions on top, the sections in one scrolling row under them. */
 @media (max-width: 959px) {
-  .side-nav { overflow-x: auto; margin-inline: -16px; padding: 14px 16px 6px; scrollbar-width: none; }
-  .side-nav ul { display: flex; gap: 8px; }
-  .side-link { white-space: nowrap; background: var(--surface); padding: 6px; padding-inline-end: 14px; font-size: 15px; }
-  .side-link .tile { width: 30px; height: 30px; }
-  .dash { padding-top: 24px; }
+  .side { position: sticky; top: 0; z-index: 20; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 12px; padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .side .logo { font-size: 22px; }
+  .side ul { grid-column: 1 / -1; grid-row: 2; display: flex; gap: 6px; overflow-x: auto; min-height: 42px; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; }
+  .side-link { white-space: nowrap; gap: 8px; padding: 9px 12px; font-size: 15px; }
+  .side-foot .btn { white-space: nowrap; }
+  .dash-shell .dash { padding-top: 24px; }
 }
 
-/* Title and tabs of a section */
-.page-head { margin-bottom: 26px; }
-.page-head.is-loading { height: 104px; }
-.dash .page-head h1 { display: flex; align-items: center; gap: 14px; margin: 0; font-size: clamp(27px, 3.2vw, 36px); line-height: 1.3; }
-.page-head .tile { width: 46px; height: 46px; border-radius: 14px; }
-.page-head .tile svg { width: 27px; height: 27px; }
-.sec-tabs { display: flex; gap: 26px; margin-top: 18px; border-bottom: 1px solid var(--sand-2); overflow-x: auto; scrollbar-width: none; }
-.sec-tabs a { display: inline-flex; align-items: center; gap: 8px; padding: 10px 2px; border-bottom: 3px solid transparent; color: var(--ink-2); font-size: 16px; font-weight: 500; text-decoration: none; white-space: nowrap; }
-.sec-tabs a:hover { color: var(--ink); }
-.sec-tabs a[aria-current] { color: var(--ink); font-weight: 700; border-bottom-color: var(--palm); }
-.page-action { margin: 0 0 18px; }
+.page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 26px; }
+.dash .page-head h1 { margin: 0; font-size: clamp(28px, 3.2vw, 38px); line-height: 1.3; }
+
+/* Two related lists side by side */
+.duo { display: grid; gap: 40px 36px; align-items: start; }
+@media (min-width: 1160px) { .duo:not(:has(> :only-child)) { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); } }
+.col, .col-stack { min-width: 0; }
+.col { position: relative; container-type: inline-size; padding: 0; }
+.col-stack > * + * { margin-top: 36px; }
+.dash .col > .dash-h2 { margin: 0 0 16px; padding-inline-end: 150px; line-height: 38px; }
+/* The column's "add" button sits beside its title; the form it opens takes the full width below. */
+.col > .reveal:not(.is-quiet) > summary, .col > .page-action { position: absolute; top: 0; inset-inline-end: 0; margin: 0; }
+.col > .reveal:not(.is-quiet) { margin: 0; }
+.col > .reveal[open] { margin-bottom: 18px; }
+.col > .reveal[open] > .reveal-body { margin-top: 0; }
+.col .bld, .col .dash-section { margin-top: 0; }
+.col .bld + .bld { margin-top: 16px; }
+.col .dash-section + .rows, .col .dash-section + .reveal + .rows { margin-top: 24px; }
+.group + .group, .fold { margin-top: 22px; }
+.group h3 { margin: 0 0 8px; font-family: var(--font-body); font-size: 15px; font-weight: 700; color: var(--ink-3); }
+.fold > summary { cursor: pointer; font-size: 15px; font-weight: 700; color: var(--ink-3); margin-bottom: 8px; }
+
+/* First load only */
+.skel { display: grid; gap: 16px; animation: skel-in .3s .15s both; }
+.skel i { height: 92px; border-radius: 18px; background: var(--sand); }
+.skel i:first-child { width: 220px; height: 40px; margin-bottom: 10px; }
+@keyframes skel-in { from { opacity: 0; } }
 
 .billing-retry { margin-top: 36px; max-width: 560px; }
 .billing-retry > .dash-muted { margin: 0 0 16px; }
-/* Office pages: header as wide as the sidebar layout, so the logo lines up with the sidebar. */
-body:has(.dash-shell) nav .wrap { max-width: 1320px; }
 /* The homepage pads every <section> by 80px; office page sections set their own spacing. */
 .dash-section, .billing-retry { padding: 0; }
 
@@ -1082,6 +1102,7 @@ a.row:hover { transform: translateY(-2px); }
 .unit-body p { margin: 0; }
 .unit-body .form-field input { background: var(--surface); }
 @media (max-width: 640px) { .row { padding: 16px 18px; } .row:not(.is-stack):not(:has(.is-actions)) { flex-direction: column; gap: 8px; } .row:not(.is-stack):not(:has(.is-actions)) .row-side { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; text-align: start; } .unit > summary { flex-wrap: wrap; } .unit-who { order: 5; flex-basis: 100%; margin-top: -10px; } }
+@container (max-width: 560px) { .row { padding: 16px 18px; } .row:not(.is-stack):not(:has(.is-actions)) { flex-direction: column; gap: 8px; } .row:not(.is-stack):not(:has(.is-actions)) .row-side { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; text-align: start; } .unit > summary { flex-wrap: wrap; } .unit-who { order: 5; flex-basis: 100%; margin-top: -10px; } .op-form { grid-template-columns: 1fr; } .month summary { grid-template-columns: 1fr auto; } .month .bar { grid-column: 1 / -1; grid-row: 2; } .row:has(.is-actions) { flex-direction: column; } .row-side.is-actions { justify-content: flex-start; } .notice-row { flex-wrap: wrap; } }
 @media (prefers-reduced-motion: no-preference) {
   .reveal[open] > .reveal-body, .unit[open] > .unit-body { animation: unfold .24s var(--ease); }
   @keyframes unfold { from { opacity: 0; transform: translateY(-8px); } }
@@ -1090,3 +1111,11 @@ a.row:hover { transform: translateY(-2px); }
 .mini .chev { align-self: center; }
 .dash-stats.is-two > .dash-card { grid-column: auto; width: auto; }
 @media (max-width: 640px) { .dash-stats.is-two .dash-card { padding: 18px; } .dash-stats.is-two .dash-big { font-size: 19px; } }
+
+/* Column details */
+.col-stack > :first-child { margin-top: 0; }
+.dash .col-stack > .dash-section:first-child .dash-h2 { margin: 0 0 16px; line-height: 38px; }
+.dash .col .dash-section .dash-h2 { font-size: 16px; margin-bottom: 10px; }
+.col .notice { margin-top: 0; }
+.dash-shell .dash a.row:has(> .chev) { flex-direction: row; align-items: center; justify-content: space-between; }
+@container (min-width: 561px) { .month summary { grid-template-columns: minmax(0, 1fr) 110px 110px; } }

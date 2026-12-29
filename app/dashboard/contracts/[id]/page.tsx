@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { DualDate } from "@/components/DualDate";
 import { EjarLink, Sar, Section, Status, Two } from "@/components/office";
 import { officeContext } from "@/lib/dal";
@@ -14,9 +13,7 @@ export default function ContractPage({ params }: Props) {
   return (
     <>
       <p className="back"><Link href="/dashboard/contracts"><T k="overview.allContracts" /></Link></p>
-      <Suspense fallback={<p className="dash-loading"><T k="dashboard.loading" /></p>}>
         <Contract params={params} />
-      </Suspense>
     </>
   );
 }
@@ -46,7 +43,7 @@ async function Contract({ params }: Pick<Props, "params">) {
       </dl>
       <div className="dash-actions">
         <Link href={`/dashboard/tenants/${c.tenantId}`} className="btn btn-primary btn-sm"><T k="ten.link" /></Link>
-        <Link href="/dashboard/renewals" className="btn btn-quiet btn-sm"><T k="con.renew" /></Link>
+        <Link href="/dashboard/contracts" className="btn btn-quiet btn-sm"><T k="con.renew" /></Link>
         <EjarLink />
       </div>
       <Section title="con.schedule">
