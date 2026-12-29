@@ -10,7 +10,7 @@ import { T } from "@/lib/i18n";
 import apartmentPhoto from "@/public/photos/apartment.jpg";
 import khobarPhoto from "@/public/photos/khobar.jpg";
 import riyadhPhoto from "@/public/photos/riyadh.jpg";
-import villaPhoto from "@/public/photos/villa.jpg";
+import villasPhoto from "@/public/photos/villas.jpg";
 
 // One piece of text in both languages.
 function L({ ar, en }: { ar: ReactNode; en: ReactNode }) {
@@ -94,11 +94,12 @@ function Who({ icon, ar, en, qAr, qEn }: { icon: ReactNode; ar: string; en: stri
 
 type Both = { ar: string; en: string };
 
-// Photos are from Unsplash (free licence). Only Riyadh and Khobar are named, since those are where
+// Riyadh and Khobar are from Unsplash (free licence). The villas and the apartment were supplied by
+// the founder and upscaled; confirm usage rights before relying on them commercially. Only Riyadh and Khobar are named, since those are where
 // the photos were taken; the other two are described by type alone.
 const PROPERTIES: { photo: StaticImageData; name: Both; status: Both }[] = [
   { photo: khobarPhoto, name: { ar: "عمارة سكنية في الخبر", en: "Apartment building in Khobar" }, status: { ar: "كل الوحدات في صفحة واحدة", en: "Every unit on one page" } },
-  { photo: villaPhoto, name: { ar: "فيلا للإيجار", en: "Rental villa" }, status: { ar: "تنبيه قبل نهاية العقد", en: "A reminder before the lease ends" } },
+  { photo: villasPhoto, name: { ar: "فلل للإيجار", en: "Rental villas" }, status: { ar: "تنبيه قبل نهاية العقد", en: "A reminder before the lease ends" } },
   { photo: apartmentPhoto, name: { ar: "شقة شاغرة", en: "Vacant apartment" }, status: { ar: "تعرف أنها شاغرة من أول يوم", en: "You know it's empty from day one" } },
 ];
 
@@ -314,7 +315,7 @@ export function HomeMarkup() {
                 </li>
               ))}
             </ul>
-            <p className="places-note"><L ar="صور توضيحية من Unsplash" en="Illustrative photos from Unsplash" /></p>
+            <p className="places-note"><L ar="صور توضيحية" en="Illustrative photos" /></p>
           </div>
         </section>
 
