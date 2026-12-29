@@ -35,16 +35,10 @@ export function MonthName({ month }: { month: string }) {
   );
 }
 
-// Every office page: its title is static, the signed-in part streams in.
-export function OfficePage({ title, lede, children }: { title: MessageKey; lede?: MessageKey; children: ReactNode }) {
-  return (
-    <>
-      <h1><T k={title} /></h1>
-      {lede && <p className="dash-lede"><T k={lede} /></p>}
-      <Suspense fallback={<p className="dash-loading"><T k="dashboard.loading" /></p>}>{children}</Suspense>
-    </>
-  );
-}
+// Every office page: the layout draws its title and tabs, the signed-in part streams in.
+export const OfficePage = ({ children }: { children: ReactNode }) => (
+  <Suspense fallback={<p className="dash-loading"><T k="dashboard.loading" /></p>}>{children}</Suspense>
+);
 
 export function Section({ title, count, children, action }: { title: MessageKey; count?: number; children: ReactNode; action?: ReactNode }) {
   return (

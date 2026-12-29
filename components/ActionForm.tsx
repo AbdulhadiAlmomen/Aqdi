@@ -75,7 +75,7 @@ export function ActionForm({ action, submit, children, hidden, reset, confirm, q
       {hidden && Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       {children}
       <div className="op-submit">
-        <button type="submit" className={`btn ${quiet ? "btn-quiet" : "btn-primary"}${small ? " btn-sm" : ""}`} disabled={waiting}>
+        <button type="submit" className={`btn ${quiet ? (confirm ? "btn-remove" : "btn-quiet") : "btn-primary"}${small ? " btn-sm" : ""}`} disabled={waiting}>
           <T k={waiting ? "common.wait" : submit} />
         </button>
         {state.error && !waiting && (

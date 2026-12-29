@@ -10,7 +10,7 @@ import { listAnnouncements, listChats } from "@/lib/office/work";
 
 export default function MessagesPage() {
   return (
-    <OfficePage title="nav.messages" lede="msg.lede">
+    <OfficePage>
       <Messages />
     </OfficePage>
   );
@@ -19,6 +19,8 @@ export default function MessagesPage() {
 async function Messages() {
   const { db, ctx } = await officeContext();
   const [chats, notices, buildings] = await Promise.all([listChats(db, ctx), listAnnouncements(db, ctx), listBuildings(db, ctx)]);
+  const started = chats.filter((c) => c.last);
+  const quiet = chats.filter((c) => !c.last);
   return (
     <>
       <p className="notice"><T k="msg.where" /></p>
@@ -30,14 +32,14 @@ async function Messages() {
         </ActionForm>
       </Reveal>
       <Section title="msg.chats">
-        {chats.length === 0 && <Empty k="msg.noChats" />}
+        {started.length === 0 && <Empty k="msg.noChats" />}
         <ul className="rows">
-          {chats.map((c) => (
+          {started.map((c) => (
             <li key={c.id}>
               <Link href={`/dashboard/messages/${c.id}`} className="row">
                 <span className="row-main">
                   <b>{c.name}</b>
-                  <small className="one-line">{c.last ? c.last.body : <T k="msg.startChat" />}</small>
+                  <small className="one-line">{c.last?.body}</small>
                 </span>
                 <span className="row-side">
                   {c.unread > 0 && <span className="unread">{c.unread}</span>}
@@ -47,6 +49,17 @@ async function Messages() {
             </li>
           ))}
         </ul>
+        {quiet.length > 0 && (
+          <div className="after-rows">
+            <Reveal label="msg.newChat" quiet>
+              <ul className="mini">
+                {quiet.map((c) => (
+                  <li key={c.id}><Link href={`/dashboard/messages/${c.id}`}><span>{c.name}</span><i className="chev" aria-hidden="true" /></Link></li>
+                ))}
+              </ul>
+            </Reveal>
+          </div>
+        )}
       </Section>
       <Section title="msg.announce">
         {notices.length === 0 && <Empty k="msg.noAnnounce" />}

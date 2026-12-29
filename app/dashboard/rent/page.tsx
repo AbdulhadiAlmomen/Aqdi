@@ -8,7 +8,7 @@ import { expectedRent } from "@/lib/office/reports";
 
 export default function RentPage() {
   return (
-    <OfficePage title="nav.rent" lede="rent.lede">
+    <OfficePage>
       <Rent />
     </OfficePage>
   );

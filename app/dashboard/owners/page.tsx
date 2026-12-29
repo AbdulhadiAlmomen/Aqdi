@@ -1,16 +1,14 @@
-import { approveCost, askOwner, rejectCost, removeOwner, saveOwner } from "@/app/actions/office";
-import { ActionForm, LinkBox } from "@/components/ActionForm";
-import { DualDate } from "@/components/DualDate";
-import { Empty, Field, money, OfficePage, Reveal, Sar, Section, Status, Two } from "@/components/office";
+import { removeOwner, saveOwner } from "@/app/actions/office";
+import { ActionForm } from "@/components/ActionForm";
+import { Empty, Field, OfficePage, Reveal, Two } from "@/components/office";
 import { adminContext } from "@/lib/dal";
 import { T } from "@/lib/i18n";
-import { both, buildingText } from "@/lib/office/labels";
+import { buildingText } from "@/lib/office/labels";
 import { listBuildings, listOwners } from "@/lib/office/properties";
-import { approvalToken, listCosts } from "@/lib/office/work";
 
 export default function OwnersPage() {
   return (
-    <OfficePage title="nav.owners" lede="own.lede">
+    <OfficePage>
       <Owners />
     </OfficePage>
   );
@@ -26,45 +24,11 @@ const OwnerFields = ({ o }: { o?: Owner }) => (
 );
 
 async function Owners() {
-  const { db, ctx, member } = await adminContext();
-  const [owners, buildings, costs] = await Promise.all([listOwners(db, ctx), listBuildings(db, ctx), listCosts(db, ctx)]);
-  const waiting = costs.filter((c) => c.status === "pending");
-  const decided = costs.filter((c) => c.decidedAt).slice(0, 10);
+  const { db, ctx } = await adminContext();
+  const [owners, buildings] = await Promise.all([listOwners(db, ctx), listBuildings(db, ctx)]);
 
   return (
     <>
-      <Section title="own.waiting" count={waiting.length}>
-        {waiting.length === 0 && <Empty k="own.nothing" />}
-        <ul className="rows">
-          {waiting.map((c) => {
-            const token = approvalToken(c.approvalEnc);
-            return (
-              <li key={c.id} className="row is-stack">
-                <div className="row-line">
-                  <span className="row-main">
-                    <b>{c.description}</b>
-                    <small>{c.buildingId ? <Two t={buildingText(c)} /> : <T k="common.noBuilding" />} · <DualDate iso={c.costDate} /> · <T k="common.by" vars={{ name: c.createdBy }} /></small>
-                  </span>
-                  <span className="row-side"><b><Sar n={c.amount} /></b></span>
-                </div>
-                <div className="dash-actions">
-                  <ActionForm action={approveCost} hidden={{ id: c.id }} submit="own.approve" small showOk={false} />
-                  <ActionForm action={rejectCost} hidden={{ id: c.id }} submit="own.reject" quiet small showOk={false} />
-                  {!token && <ActionForm action={askOwner} hidden={{ id: c.id }} submit="own.askOwner" quiet small showOk={false} />}
-                </div>
-                {token && (
-                  <>
-                    <small className="form-hint"><T k="own.linkHint" /></small>
-                    <LinkBox path={`/approve/${token}`} mobile={c.ownerMobile} text={both("own.waText", { name: c.ownerName ?? "", office: member.officeName, amount: money(c.amount), link: "{link}" })} />
-                  </>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </Section>
-
-      <Section title="own.owners">
         <Reveal label="own.add">
           <ActionForm action={saveOwner} submit="own.add" reset><OwnerFields /></ActionForm>
         </Reveal>
@@ -88,20 +52,7 @@ async function Owners() {
             );
           })}
         </ul>
-      </Section>
 
-      {decided.length > 0 && (
-        <Section title="own.recent">
-          <ul className="rows">
-            {decided.map((c) => (
-              <li key={c.id} className="row">
-                <span className="row-main"><b>{c.description}</b><small><T k="common.by" vars={{ name: c.decidedBy ?? "" }} /></small></span>
-                <span className="row-side"><b><Sar n={c.amount} /></b><Status k={`cost.st.${c.status}`} value={c.status} /></span>
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
     </>
   );
 }

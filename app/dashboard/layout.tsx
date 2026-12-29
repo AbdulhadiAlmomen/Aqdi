@@ -1,6 +1,6 @@
-import { Suspense, type ReactNode } from "react";
+import { cache, Suspense, type ReactNode } from "react";
 import { logOut } from "@/app/actions/auth";
-import { DashNav } from "@/components/DashNav";
+import { DashNav, SectionHead } from "@/components/DashNav";
 import { SiteHeader } from "@/components/SiteHeader";
 import { officeContext } from "@/lib/dal";
 import { T } from "@/lib/i18n";
@@ -22,13 +22,20 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         <Suspense fallback={<aside className="side-nav" />}>
           <Nav />
         </Suspense>
-        <main className="dash">{children}</main>
+        <main className="dash">
+          <Suspense fallback={<div className="page-head is-loading" />}>
+            <Head />
+          </Suspense>
+          {children}
+        </main>
       </div>
     </>
   );
 }
 
-async function Nav() {
+const navProps = cache(async () => {
   const { db, ctx } = await officeContext();
-  return <DashNav admin={ctx.role === "admin"} badges={await badges(db, ctx)} />;
-}
+  return { admin: ctx.role === "admin", badges: await badges(db, ctx) };
+});
+const Nav = async () => <DashNav {...await navProps()} />;
+const Head = async () => <SectionHead {...await navProps()} />;

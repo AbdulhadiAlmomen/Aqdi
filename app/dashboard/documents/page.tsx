@@ -11,7 +11,7 @@ import { listBuildings, listTenants } from "@/lib/office/properties";
 
 export default function DocumentsPage() {
   return (
-    <OfficePage title="nav.documents" lede="doc.lede">
+    <OfficePage>
       <Documents />
     </OfficePage>
   );

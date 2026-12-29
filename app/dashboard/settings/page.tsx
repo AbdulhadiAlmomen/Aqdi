@@ -7,7 +7,7 @@ import { T } from "@/lib/i18n";
 
 export default function SettingsPage() {
   return (
-    <OfficePage title="nav.settings" lede="set.lede">
+    <OfficePage>
       <Settings />
     </OfficePage>
   );

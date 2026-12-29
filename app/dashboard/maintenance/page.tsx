@@ -12,7 +12,7 @@ import { listMembers, listRequests } from "@/lib/office/work";
 type Props = PageProps<"/dashboard/maintenance">;
 export default function MaintenancePage({ searchParams }: Props) {
   return (
-    <OfficePage title="nav.maintenance" lede="req.lede">
+    <OfficePage>
       <Requests searchParams={searchParams} />
     </OfficePage>
   );
@@ -57,13 +57,12 @@ async function Requests({ searchParams }: Pick<Props, "searchParams">) {
               <span className="row-main">
                 <b>{r.description}</b>
                 <small>
-                  <T k={`req.cat.${r.category}`} /> · <Two t={unitText(r)} />, <Two t={buildingText(r)} />{r.tenantName && ` · ${r.tenantName}`}
+                  <Two t={unitText(r)} />, <Two t={buildingText(r)} /> · {r.assigneeName ?? <T k="common.none" />}
                 </small>
-                <small><Day at={r.createdAt} /></small>
               </span>
               <span className="row-side">
                 <Status k={`req.st.${r.status}`} value={r.status} />
-                <small>{r.assigneeName ?? <T k="common.none" />}</small>
+                <small><Day at={r.createdAt} /></small>
               </span>
             </Link>
           </li>

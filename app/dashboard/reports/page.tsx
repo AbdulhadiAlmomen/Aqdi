@@ -8,7 +8,7 @@ import { officeReport } from "@/lib/office/reports";
 type Props = PageProps<"/dashboard/reports">;
 export default function ReportsPage({ searchParams }: Props) {
   return (
-    <OfficePage title="nav.reports" lede="rep.lede">
+    <OfficePage>
       <Reports searchParams={searchParams} />
     </OfficePage>
   );

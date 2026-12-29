@@ -12,7 +12,7 @@ import { listMembers } from "@/lib/office/work";
 
 export default function TeamPage() {
   return (
-    <OfficePage title="nav.team" lede="team.lede">
+    <OfficePage>
       <Team />
     </OfficePage>
   );

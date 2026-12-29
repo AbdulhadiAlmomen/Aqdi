@@ -12,7 +12,7 @@ import { listMembers, listRequests, listTasks } from "@/lib/office/work";
 
 export default function TasksPage() {
   return (
-    <OfficePage title="nav.tasks" lede="task.lede">
+    <OfficePage>
       <Tasks />
     </OfficePage>
   );

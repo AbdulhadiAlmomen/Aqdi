@@ -11,7 +11,7 @@ import { listContracts, listMoveOuts, listOffers, type ContractRow } from "@/lib
 
 export default function RenewalsPage() {
   return (
-    <OfficePage title="nav.renewals" lede="ren.lede">
+    <OfficePage>
       <Renewals />
     </OfficePage>
   );
@@ -76,6 +76,7 @@ async function Renewals() {
                     )}
                   </div>
                 )}
+                <div className="choices">
                 {offer?.status !== "accepted" && offer?.status !== "sent" && (
                   <Reveal label="ren.offer">
                     <ActionForm action={offerRenewal} submit="ren.send" hidden={{ contractId: c.id }}>
@@ -91,6 +92,7 @@ async function Renewals() {
                     <Field label="ren.moveDate"><DateInput name="date" defaultValue={c.endDate >= day ? c.endDate : day} /></Field>
                   </ActionForm>
                 </Reveal>
+                </div>
               </li>
             );
           })}

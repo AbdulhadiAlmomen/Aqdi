@@ -9,7 +9,7 @@ import { listContracts, listTenants } from "@/lib/office/properties";
 type Props = PageProps<"/dashboard/tenants">;
 export default function TenantsPage({ searchParams }: Props) {
   return (
-    <OfficePage title="nav.tenants" lede="ten.lede">
+    <OfficePage>
       <Tenants searchParams={searchParams} />
     </OfficePage>
   );

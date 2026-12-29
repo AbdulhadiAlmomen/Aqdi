@@ -13,10 +13,6 @@ import { DemoChargeForm } from "./DemoChargeForm";
 export default function BillingPage({ searchParams }: PageProps<"/dashboard/billing">) {
   return (
     <>
-
-        <h1>
-          <T k="billing.title" />
-        </h1>
         <Suspense fallback={<p className="dash-loading"><T k="dashboard.loading" /></p>}>
           <BillingContent searchParams={searchParams} />
         </Suspense>

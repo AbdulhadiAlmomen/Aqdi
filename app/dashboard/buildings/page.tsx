@@ -10,7 +10,7 @@ import { leaseState, listBuildings, listContracts, listOwners, listUnits } from 
 
 export default function BuildingsPage() {
   return (
-    <OfficePage title="nav.buildings" lede="bld.lede">
+    <OfficePage>
       <Buildings />
     </OfficePage>
   );
@@ -88,23 +88,19 @@ async function Buildings() {
                 const state = c ? leaseState(c.startDate, c.endDate, day, soon) : "vacant";
                 return (
                   <li key={u.id}>
-                    <div className="row-line">
-                      <span className="row-main">
+                    <details className="unit">
+                      <summary className="row-line">
                         <b><Two t={unitText(u)} /></b>
-                        <small>
-                          {u.floor && <T k="bld.floor" vars={{ n: u.floor }} />}{u.floor && u.areaSqm && " · "}
-                          {u.areaSqm && <T k="bld.area" vars={{ n: String(Number(u.areaSqm)) }} />}
-                        </small>
-                      </span>
-                      <span className="row-side">
+                        <span className="unit-who">{c?.tenantName}</span>
                         <Status k={(state === "vacant" ? "bld.vacant" : `lease.${state}`) as MessageKey} value={state} />
-                        {c && <small><Link href={`/dashboard/contracts/${c.id}`} className="dash-link">{c.tenantName}</Link></small>}
-                      </span>
-                    </div>
-                    <Reveal label="common.edit" quiet>
-                      <ActionForm action={saveUnit} submit="common.save" hidden={{ id: u.id }}><UnitFields u={u} /></ActionForm>
-                      {admin && !contracts.some((x) => x.unitId === u.id) && <ActionForm action={removeUnit} hidden={{ id: u.id }} submit="common.delete" quiet small confirm />}
-                    </Reveal>
+                        <i className="chev" aria-hidden="true" />
+                      </summary>
+                      <div className="unit-body">
+                        {c && <p><Link href={`/dashboard/contracts/${c.id}`} className="dash-link"><T k="con.details" vars={{ number: c.contractNumber }} /></Link></p>}
+                        <ActionForm action={saveUnit} submit="common.save" hidden={{ id: u.id }}><UnitFields u={u} /></ActionForm>
+                        {admin && !contracts.some((x) => x.unitId === u.id) && <ActionForm action={removeUnit} hidden={{ id: u.id }} submit="common.delete" quiet small confirm />}
+                      </div>
+                    </details>
                   </li>
                 );
               })}
