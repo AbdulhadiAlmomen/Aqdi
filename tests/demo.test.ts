@@ -15,7 +15,7 @@ describe("demo account seed", () => {
   afterAll(() => t.close());
 
   it("creates a verified demo office on the free plan, with sample data", async () => {
-    expect(await seedDemo(t.db, today)).toEqual({ userCreated: true, passwordReset: false, officeCreated: true, sampleDataAdded: true });
+    expect(await seedDemo(t.db, today)).toEqual({ userCreated: true, passwordReset: false, officeCreated: true, sampleDataAdded: true, activityAdded: true });
     const [user] = await t.db.select().from(users).where(eq(users.email, DEMO_EMAIL));
     expect(user.emailVerified).toBe(true);
     const member = (await findMembership(t.db, user.id))!;
@@ -25,7 +25,7 @@ describe("demo account seed", () => {
     expect((await office.buildingsOverview()).length).toBe(2);
     expect(await office.unitCount()).toBe(10);
     const list = await office.contracts();
-    expect(list.length).toBe(6);
+    expect(list.length).toBe(8);
     // Different stages relative to today: ended, running, ending soon, not started.
     const now = "2026-11-10";
     expect(list.some((c) => c.endDate < now)).toBe(true);
@@ -50,11 +50,11 @@ describe("demo account seed", () => {
   });
 
   it("running it again changes nothing and duplicates nothing", async () => {
-    expect(await seedDemo(t.db, today)).toEqual({ userCreated: false, passwordReset: false, officeCreated: false, sampleDataAdded: false });
+    expect(await seedDemo(t.db, today)).toEqual({ userCreated: false, passwordReset: false, officeCreated: false, sampleDataAdded: false, activityAdded: false });
     const [user] = await t.db.select().from(users).where(eq(users.email, DEMO_EMAIL));
     const office = forOffice(t.db, (await findMembership(t.db, user.id))!.officeId);
     expect(await office.unitCount()).toBe(10);
-    expect((await office.contracts()).length).toBe(6);
+    expect((await office.contracts()).length).toBe(8);
   });
 
   it("repairs the password, and puts a paid demo office back on the free plan", async () => {

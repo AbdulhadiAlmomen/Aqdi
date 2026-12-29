@@ -1,6 +1,6 @@
 import { and, asc, count, desc, eq } from "drizzle-orm";
 import type { Db } from "@/db";
-import { buildings, contracts, memberships, offices, tenants, units, users } from "@/db/schema";
+import { buildingAssignments, buildings, contracts, memberships, offices, tenants, units, users } from "@/db/schema";
 
 // Free offices can import this many contracts; paying offices have no limit.
 export const FREE_CONTRACT_LIMIT = 3;
@@ -17,13 +17,17 @@ export async function createOfficeWithAdmin(db: Db, userId: string, officeName: 
 // Which office a signed-in user works in. For now a user belongs to exactly one office.
 export async function findMembership(db: Db, userId: string) {
   const [row] = await db
-    .select({ officeId: offices.id, officeName: offices.name, role: memberships.role })
+    .select({ memberId: memberships.id, officeId: offices.id, officeName: offices.name, role: memberships.role, limited: memberships.limited })
     .from(memberships)
     .innerJoin(offices, eq(offices.id, memberships.officeId))
     .where(eq(memberships.userId, userId))
     .orderBy(asc(memberships.createdAt))
     .limit(1);
-  return row ?? null;
+  if (!row) return null;
+  const { limited, ...member } = row;
+  if (!limited || row.role === "admin") return { ...member, scope: null };
+  const assigned = await db.select({ id: buildingAssignments.buildingId }).from(buildingAssignments).where(eq(buildingAssignments.membershipId, row.memberId));
+  return { ...member, scope: assigned.map((a) => a.id) };
 }
 
 // Every read of office-owned data goes through here. Each query is filtered by the office

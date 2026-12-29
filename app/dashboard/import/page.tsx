@@ -26,7 +26,8 @@ export default function ImportPage() {
 }
 
 async function ImportGate() {
-  const { data } = await currentOffice();
+  const { member, data } = await currentOffice();
+  if (member.scope) return <p className="notice"><T k="op.adminOnly" /></p>;
   const office = await data.office();
   const used = await data.contractCount();
   const left = office?.paid ? null : Math.max(0, FREE_CONTRACT_LIMIT - used);

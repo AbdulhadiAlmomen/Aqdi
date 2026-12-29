@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import { currentOffice } from "@/lib/dal";
 import { RichT } from "@/components/Legal";
 import { messages, T } from "@/lib/i18n";
@@ -26,6 +27,7 @@ export default function BillingPage({ searchParams }: PageProps<"/dashboard/bill
 async function BillingContent({ searchParams }: { searchParams: PageProps<"/dashboard/billing">["searchParams"] }) {
   const { status } = await searchParams;
   const { member, data } = await currentOffice();
+  if (member.role !== "admin") redirect("/dashboard");
   const [office, unitCount] = await Promise.all([data.office(), data.unitCount()]);
   const testMode = await getPaymentProvider().then((p) => p.testMode).catch(() => false);
 

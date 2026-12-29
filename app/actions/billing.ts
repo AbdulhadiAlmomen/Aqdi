@@ -12,6 +12,7 @@ export type CheckoutState = { url?: string; error?: "unitsInvalid" | "notConfigu
 // payment page URL. The browser goes there with a full page load (it's another site, e.g. Stripe Checkout).
 export async function startCheckout(_prev: CheckoutState, form: FormData): Promise<CheckoutState> {
   const { member, data } = await currentOffice();
+  if (member.role !== "admin") return { error: "failed" };
   const units = Number(form.get("units"));
   if (!Number.isInteger(units) || units < 1 || units > MAX_UNITS) return { error: "unitsInvalid" };
 

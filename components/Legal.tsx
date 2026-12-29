@@ -6,7 +6,7 @@ import { messages, T, type MessageKey } from "@/lib/i18n";
 
 export const CONTACT_EMAIL = "hadimomen04@gmail.com";
 // When these pages last changed (shown in both calendars).
-const UPDATED = "2026-11-19";
+const UPDATED = "2026-12-29";
 
 // A message with {placeholders} filled by elements (links), in both languages.
 export function RichT({ k, parts }: { k: MessageKey; parts: Record<string, (lang: "ar" | "en") => ReactNode> }) {

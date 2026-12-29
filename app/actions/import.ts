@@ -34,6 +34,7 @@ async function atLimit(data: OfficeData) {
 // Reads one uploaded PDF with AI and returns a draft for review. Nothing is saved, and the PDF is not kept.
 export async function readContract(form: FormData): Promise<ReadResult> {
   const { member, data } = await currentOffice();
+  if (member.scope) return { ok: false, error: "failed" }; // could create buildings outside their own
   const file = form.get("file");
   if (!(file instanceof File)) return { ok: false, error: "notPdf" };
   if (file.size > MAX_BYTES) return { ok: false, error: "tooLarge" };
@@ -91,6 +92,7 @@ function draftFromForm(form: FormData): Draft {
 // Saves an approved draft after running every check again on what the office submitted.
 export async function saveContract(_prev: SaveState, form: FormData): Promise<SaveState> {
   const { data, member } = await currentOffice();
+  if (member.scope) return { error: "failed" };
   const draft = draftFromForm(form);
   const flags = checkDraft(draft);
   if (draft.fields.contractNumber && (await data.hasContractNumber(draft.fields.contractNumber))) {

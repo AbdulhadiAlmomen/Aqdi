@@ -1,0 +1,74 @@
+import Link from "next/link";
+import { createRequest } from "@/app/actions/office";
+import { ActionForm, Select } from "@/components/ActionForm";
+import { Day, Empty, Field, OfficePage, Reveal, Status, Tabs, Two } from "@/components/office";
+import { REQUEST_CATEGORIES } from "@/db/schema";
+import { officeContext } from "@/lib/dal";
+import { T } from "@/lib/i18n";
+import { both, buildingText, optionsOf, people, unitText } from "@/lib/office/labels";
+import { listBuildings, listUnits } from "@/lib/office/properties";
+import { listMembers, listRequests } from "@/lib/office/work";
+
+type Props = PageProps<"/dashboard/maintenance">;
+export default function MaintenancePage({ searchParams }: Props) {
+  return (
+    <OfficePage title="nav.maintenance" lede="req.lede">
+      <Requests searchParams={searchParams} />
+    </OfficePage>
+  );
+}
+
+async function Requests({ searchParams }: Pick<Props, "searchParams">) {
+  const show = (await searchParams).show === "done" ? "done" : "open";
+  const { db, ctx } = await officeContext();
+  const [requests, units, buildings, members] = await Promise.all([listRequests(db, ctx), listUnits(db, ctx), listBuildings(db, ctx), listMembers(db, ctx)]);
+  const closed = (s: string) => s === "done" || s === "cancelled";
+  const open = requests.filter((r) => !closed(r.status));
+  const rows = show === "open" ? open : requests.filter((r) => closed(r.status));
+  const unitOptions = units.map((u) => {
+    const [a, b] = [unitText(u), buildingText(buildings.find((x) => x.id === u.buildingId)!)];
+    return { value: u.id, ar: `${a.ar}، ${b.ar}`, en: `${a.en}, ${b.en}` };
+  });
+
+  return (
+    <>
+      <Reveal label="req.add">
+        <ActionForm action={createRequest} submit="req.add" reset>
+          <Field label="req.unit"><Select name="unitId" options={unitOptions} empty={both("common.choose")} /></Field>
+          <Field label="req.category"><Select name="category" options={optionsOf("req.cat", REQUEST_CATEGORIES)} empty={both("common.choose")} /></Field>
+          <Field label="req.description" wide><textarea name="description" rows={3} /></Field>
+          <Field label="req.preferred" optional><input name="preferredTime" /></Field>
+          <Field label="req.assignee" optional><Select name="assigneeId" options={people(members)} empty={both("common.none")} /></Field>
+          <Field label="common.photo" optional><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" /></Field>
+        </ActionForm>
+      </Reveal>
+      <Tabs
+        current={show}
+        items={[
+          { value: "open", href: "/dashboard/maintenance", label: <><T k="req.open" /> ({open.length})</> },
+          { value: "done", href: "/dashboard/maintenance?show=done", label: <><T k="req.st.done" /> ({requests.length - open.length})</> },
+        ]}
+      />
+      {rows.length === 0 && <Empty k="req.empty" />}
+      <ul className="rows">
+        {rows.map((r) => (
+          <li key={r.id}>
+            <Link href={`/dashboard/maintenance/${r.id}`} className="row">
+              <span className="row-main">
+                <b>{r.description}</b>
+                <small>
+                  <T k={`req.cat.${r.category}`} /> · <Two t={unitText(r)} />, <Two t={buildingText(r)} />{r.tenantName && ` · ${r.tenantName}`}
+                </small>
+                <small><Day at={r.createdAt} /></small>
+              </span>
+              <span className="row-side">
+                <Status k={`req.st.${r.status}`} value={r.status} />
+                <small>{r.assigneeName ?? <T k="common.none" />}</small>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}

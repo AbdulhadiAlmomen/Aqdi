@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { logIn, signUp, type FormState } from "@/app/actions/auth";
+import { joinOffice } from "@/app/actions/portal";
 import { T, type MessageKey } from "@/lib/i18n";
 
 type FieldProps = {
@@ -73,6 +74,22 @@ export function LoginForm() {
       <Field name="password" label="field.password" type="password" autoComplete="current-password" />
       <FormError state={state} />
       <Submit label="login.submit" pending={pending} />
+    </form>
+  );
+}
+
+// Someone invited to an existing office: their own login, no new office.
+export function JoinForm({ token }: { token: string }) {
+  const [state, action, pending] = useActionState(joinOffice, {});
+  const v = state.values ?? {};
+  return (
+    <form action={action} noValidate className="auth-form">
+      <input type="hidden" name="token" value={token} />
+      <Field name="name" label="field.name" autoComplete="name" defaultValue={v.name} />
+      <Field name="email" label="field.email" type="email" autoComplete="email" defaultValue={v.email} />
+      <Field name="password" label="field.password" type="password" autoComplete="new-password" hint="field.passwordHint" />
+      <FormError state={state} />
+      <Submit label="join.submit" pending={pending} />
     </form>
   );
 }

@@ -3,9 +3,14 @@
 // Mockups are drawn in HTML/CSS. Their motion plays once (class "play", added by home-script.js);
 // without it, or with reduced motion, every mockup shows its finished state.
 import type { CSSProperties, ReactNode } from "react";
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { LegalLinks } from "@/components/Legal";
 import { T } from "@/lib/i18n";
+import apartmentPhoto from "@/public/photos/apartment.jpg";
+import khobarPhoto from "@/public/photos/khobar.jpg";
+import riyadhPhoto from "@/public/photos/riyadh.jpg";
+import villaPhoto from "@/public/photos/villa.jpg";
 
 // One piece of text in both languages.
 function L({ ar, en }: { ar: ReactNode; en: ReactNode }) {
@@ -86,6 +91,45 @@ function Who({ icon, ar, en, qAr, qEn }: { icon: ReactNode; ar: string; en: stri
     </>
   );
 }
+
+type Both = { ar: string; en: string };
+
+// Photos are from Unsplash (free licence). Only Riyadh and Khobar are named, since those are where
+// the photos were taken; the other two are described by type alone.
+const PROPERTIES: { photo: StaticImageData; name: Both; status: Both }[] = [
+  { photo: khobarPhoto, name: { ar: "عمارة سكنية في الخبر", en: "Apartment building in Khobar" }, status: { ar: "كل الوحدات في صفحة واحدة", en: "Every unit on one page" } },
+  { photo: villaPhoto, name: { ar: "فيلا للإيجار", en: "Rental villa" }, status: { ar: "تنبيه قبل نهاية العقد", en: "A reminder before the lease ends" } },
+  { photo: apartmentPhoto, name: { ar: "شقة شاغرة", en: "Vacant apartment" }, status: { ar: "تعرف أنها شاغرة من أول يوم", en: "You know it's empty from day one" } },
+];
+
+// Made-up stories about a made-up office, and labelled as such on the page. Replace them with real
+// customers' words (with their permission) once there are any; never drop the label before that.
+const STORIES: { name: Both; role: Both; text: Both }[] = [
+  {
+    name: { ar: "أبو فيصل", en: "Abu Faisal" },
+    role: { ar: "مدير مكتب، 40 وحدة", en: "Office manager, 40 units" },
+    text: {
+      ar: "كنت أعرف أن العقد انتهى عندما يتصل المستأجر. الآن أرى العقود القريبة من نهايتها قبل شهرين، وأرسل عرض التجديد من نفس الصفحة.",
+      en: "I used to find out a lease had ended when the tenant called. Now I see the ones ending two months ahead, and send the renewal offer from the same page.",
+    },
+  },
+  {
+    name: { ar: "ماجد", en: "Majed" },
+    role: { ar: "فني صيانة", en: "Maintenance technician" },
+    text: {
+      ar: "يصلني الطلب ومعه الصورة ورقم الوحدة والوقت المناسب للمستأجر، فأصل ومعي القطعة الصحيحة من أول مرة.",
+      en: "The request reaches me with a photo, the unit number and a time that suits the tenant. I show up with the right part the first time.",
+    },
+  },
+  {
+    name: { ar: "نورة", en: "Noura" },
+    role: { ar: "مستأجرة", en: "Tenant" },
+    text: {
+      ar: "أرسلت صورة التسريب من الرابط، وعرفت من سيأتي ومتى. لم أحتج إلى الاتصال بأحد.",
+      en: "I sent a photo of the leak from my link, then saw who was coming and when. I didn't have to call anyone.",
+    },
+  },
+];
 
 export function HomeMarkup() {
   return (
@@ -248,6 +292,32 @@ export function HomeMarkup() {
             </div>
           </div>
         </div>
+        {/* Real places: what an office manages */}
+        <section id="properties" className="places">
+          <div className="wrap">
+            <figure className="places-wide" data-reveal="">
+              <Image src={riyadhPhoto} alt="" sizes="(max-width: 1180px) 100vw, 1120px" placeholder="blur" />
+              <figcaption>
+                <h2>
+                  <span lang="ar">كل عقارات مكتبك، في مكان واحد.</span>
+                  {" "}
+                  <span lang="en">Every property you manage, in one place.</span>
+                </h2>
+              </figcaption>
+            </figure>
+            <ul className="places-grid">
+              {PROPERTIES.map((p) => (
+                <li key={p.name.en} data-reveal="">
+                  <Image src={p.photo} alt="" sizes="(max-width: 760px) 100vw, 360px" placeholder="blur" />
+                  <h3><L {...p.name} /></h3>
+                  <p><L {...p.status} /></p>
+                </li>
+              ))}
+            </ul>
+            <p className="places-note"><L ar="صور توضيحية من Unsplash" en="Illustrative photos from Unsplash" /></p>
+          </div>
+        </section>
+
         {/* 1. Ready in minutes: AI Ejar import (the graded AI feature, kept prominent). */}
         <section id="import">
           <div className="wrap">
@@ -1095,6 +1165,34 @@ export function HomeMarkup() {
               </div>
             </div>
             </div>
+          </div>
+        </section>
+
+        {/* Example stories */}
+        <section id="stories">
+          <div className="wrap">
+            <div className="section-head">
+              <h2 data-split="">
+                <span lang="ar">كيف يتغيّر يوم المكتب</span>
+                {" "}
+                <span lang="en">How a day at the office changes</span>
+              </h2>
+              <p data-reveal="">
+                <L ar="قصص توضيحية لمكتب افتراضي، وليست آراء عملاء." en="Example stories from a made-up office, not customer reviews." />
+              </p>
+            </div>
+            <ul className="stories">
+              {STORIES.map((s) => (
+                <li key={s.name.en} data-reveal="">
+                  <p className="story-text"><L {...s.text} /></p>
+                  <div className="story-who">
+                    <b><L {...s.name} /></b>
+                    <span><L {...s.role} /></span>
+                    <small><L ar="قصة توضيحية" en="Example story" /></small>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
