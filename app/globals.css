@@ -1099,6 +1099,25 @@ a.row:hover { transform: translateY(-2px); }
 .portal .notice { width: 100%; margin: 0; }
 .portal .is-offer { border: 2px solid var(--clay); }
 .portal-gate { margin: 40px auto; }
+.portal.is-wide { max-width: 1180px; }
+.portal .dash-top h1 { margin: 0; }
+.portal .is-offer { border: 0; } .portal .is-offer > .col { border: 2px solid var(--clay); }
+.portal .col .chat { padding-top: 18px; }
+.portal .col :is(.stack, .bubble) p { margin: 0; }
+.portal .col > .dash-h2:not(:has(~ .reveal)) { padding-inline-end: 0; }
+/* What people typed keeps its own direction, so an English sentence ends with its full stop on the right side. */
+.bubble .pre, .portal .rows .pre { unicode-bidi: plaintext; }
+[dir="rtl"] :is(.bubble .pre, .portal .rows .pre) { text-align: right; }
+.pays li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; }
+.auth-card .form-error { color: var(--red); }
+@media (max-width: 767px) { main > .auth-card { margin-top: 24px; padding: 28px 24px; } }
+/* Who is logging in: two equal choices above the form. */
+.auth-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 28px; }
+.auth-switch a { display: grid; justify-items: center; gap: 6px; padding: 14px 10px; border: 1.5px solid var(--line); border-radius: 16px; color: var(--ink-2); font-size: 16px; font-weight: 700; text-decoration: none; }
+.auth-switch a:hover { background: var(--bg); }
+.auth-switch a[aria-current] { border-color: var(--ink); background: var(--bg); color: var(--ink); }
+.auth-switch a:focus-visible { outline: 2px solid var(--clay); outline-offset: 2px; }
+.auth-switch svg { width: 26px; height: 26px; }
 .form-field .digits { text-align: center !important; font-size: 28px; letter-spacing: .4em; font-variant-numeric: tabular-nums; }
 .approve-box { display: grid; gap: 6px; margin: 24px 0; padding: 20px; border-radius: 16px; background: var(--bg); }
 .approve-box small { color: var(--ink-2); }

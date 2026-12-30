@@ -213,4 +213,33 @@ describe("running an office", () => {
     expect((await props.listUnits(t.db, a)).some((u) => u.id === y.unit)).toBe(true);
     expect(await props.listContracts(t.db, b, { contractId: ids.b1.contract })).toHaveLength(1);
   });
+
+  it("a tenant logs in with mobile and ID digits, only when the office turned it on", async () => {
+    await lease(a, "log1");
+    await lease(b, "log2");
+    const [x, y] = [ids.log1, ids.log2];
+    const set = (id: string, v: { mobile: string; idLast4: string }) => t.db.update(tenants).set(v).where(eq(tenants.id, id));
+    await set(x.tenant, { mobile: "0551112222", idLast4: "7777" });
+    await set(y.tenant, { mobile: "0551112222", idLast4: "8888" });
+    expect(await portal.findByMobile(t.db, "0551112222", "7777")).toEqual([]); // not turned on
+    await props.makeTenantLink(t.db, a, x.tenant);
+    await props.makeTenantLink(t.db, b, y.tenant);
+    const token = (await props.tenantLink(t.db, a, x.tenant))!.token;
+    // However the number is written, and only the matching person's page.
+    for (const m of ["0551112222", "+966 55 111 2222", "٠٥٥١١١٢٢٢٢"]) expect((await portal.findByMobile(t.db, m, "7777")).map((p) => p.token)).toEqual([token]);
+    const tries = async (id: string) => (await t.db.select().from(tenantAccess).where(eq(tenantAccess.tenantId, id)))[0].failedAttempts;
+    expect(await tries(y.tenant)).toBe(0); // someone sharing the number isn't locked out by it
+    expect(await portal.findByMobile(t.db, "0551112222", "")).toEqual([]);
+    for (let i = 0; i < 5; i++) expect(await portal.findByMobile(t.db, "0551112222", "0000")).toEqual([]);
+    expect(await portal.findByMobile(t.db, "0551112222", "7777")).toEqual([]); // locked
+    expect((await props.tenantLink(t.db, a, x.tenant))!.locked).toBe(true);
+    await props.removeTenantLink(t.db, a, x.tenant);
+    expect(await portal.findByMobile(t.db, "0551112222", "7777")).toEqual([]); // turned off
+  });
+
+  it("every demo tenant can log in", async () => {
+    await seedDemo(t.db);
+    expect(await portal.findByMobile(t.db, "0550000101", "4821")).toHaveLength(1);
+    expect(await portal.findByMobile(t.db, "0550000107", "3375")).toHaveLength(1);
+  });
 });

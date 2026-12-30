@@ -1,15 +1,19 @@
 import { and, asc, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { getDb, type Db } from "@/db";
 import { announcements, chatMessages, contracts, files, maintenanceRequests, offices, renewalOffers, requestEvents, tenantAccess, tenants, units } from "@/db/schema";
+import { normalizeMobile } from "@/lib/contracts/checks";
 import { hashToken, sign, unsign } from "@/lib/crypto";
 import { OpError, riyadhDay, type OfficeCtx } from "./context";
 import { attached, readUpload, roomFor, storeFile } from "./files";
-import { listContracts, listInstallments, MAX_ATTEMPTS, startMoveOut } from "./properties";
+import { listContracts, listInstallments, MAX_ATTEMPTS, readToken, startMoveOut } from "./properties";
 import { addRequest, cleanText, listRequests } from "./work";
 
-// The tenant's private page: /t/<token>. The link finds the tenant; the last 4 digits of their ID,
-// asked once, set a signed cookie for 90 days. Every read and write below starts from that tenant.
+// The tenant's private page: /t/<token>. Two ways in, both only after the office turned access on:
+// the office's link plus the last 4 digits of their ID, or /login/tenant with their mobile number and
+// those digits. Either sets a signed cookie for 90 days. Every read and write below starts from that
+// tenant. (The login has no SMS code yet: docs/IMPORT_AND_ACCESS.md adds one once a sender is registered.)
 
 const COOKIE = "aqdi-tenant";
 const NINETY_DAYS = 60 * 60 * 24 * 90;
@@ -40,7 +44,7 @@ export async function checkDigits(db: Db, token: string, digits: string): Promis
     .where(and(eq(tenantAccess.id, access.accessId), lt(tenantAccess.failedAttempts, MAX_ATTEMPTS)))
     .returning({ n: tenantAccess.failedAttempts });
   if (!counted.length) return "locked";
-  if (digits !== access.idLast4) return counted[0].n >= MAX_ATTEMPTS ? "locked" : "wrong";
+  if (digits.length !== 4 || digits !== access.idLast4) return counted[0].n >= MAX_ATTEMPTS ? "locked" : "wrong";
   await db.update(tenantAccess).set({ failedAttempts: 0, lastOpenedAt: new Date() }).where(eq(tenantAccess.id, access.accessId));
   return "ok";
 }
@@ -52,18 +56,64 @@ export async function openPortal(token: string, rawDigits: string) {
   const result = await checkDigits(db, token, western(rawDigits));
   if (result !== "ok") throw new OpError(result === "locked" ? "portal.locked" : "portal.wrongDigits");
   const access = (await findAccess(db, token))!;
-  (await cookies()).set(COOKIE, sign(`${access.accessId}:${Math.floor(Date.now() / 1000) + NINETY_DAYS}`), {
+  await remember([access.accessId, ...(await openIds())]);
+}
+
+// The pages this browser may open. Usually one; more when someone rents through two offices.
+async function openIds() {
+  await connection(); // the expiry check below needs the real time, never a prefetched one
+  const [ids, exp] = (unsign((await cookies()).get(COOKIE)?.value) ?? "").split(":");
+  return ids && Number(exp) > Date.now() / 1000 ? ids.split(",") : [];
+}
+async function remember(ids: string[]) {
+  (await cookies()).set(COOKIE, sign(`${[...new Set(ids)].slice(0, 5).join(",")}:${Math.floor(Date.now() / 1000) + NINETY_DAYS}`), {
     httpOnly: true, secure: process.env.NODE_ENV === "production" && !process.env.AQDI_LOCAL_DB, sameSite: "lax", path: "/t", maxAge: NINETY_DAYS,
   });
+}
+export async function closePortal() {
+  (await cookies()).delete({ name: COOKIE, path: "/t" });
+}
+
+// The tenant pages a mobile number and ID digits open. Tries are counted per page before checking,
+// with the same limit as the link, and only pages the office turned on can be found.
+export async function findByMobile(db: Db, rawMobile: string, rawDigits: string) {
+  const mobile = normalizeMobile(rawMobile);
+  const digits = western(rawDigits);
+  if (!mobile || digits.length !== 4) return [];
+  const rows = await db
+    .select({ id: tenantAccess.id, tokenEnc: tenantAccess.tokenEnc, idLast4: tenants.idLast4, officeName: offices.name })
+    .from(tenantAccess)
+    .innerJoin(tenants, eq(tenants.id, tenantAccess.tenantId))
+    .innerJoin(offices, eq(offices.id, tenantAccess.officeId))
+    .where(eq(tenants.mobile, mobile));
+  if (!rows.length) return [];
+  const counted = await db
+    .update(tenantAccess)
+    .set({ failedAttempts: sql`${tenantAccess.failedAttempts} + 1` })
+    .where(and(inArray(tenantAccess.id, rows.map((r) => r.id)), lt(tenantAccess.failedAttempts, MAX_ATTEMPTS)))
+    .returning({ id: tenantAccess.id });
+  const open = rows.filter((r) => counted.some((c) => c.id === r.id));
+  const mine = open.filter((r) => r.idLast4 === digits);
+  if (!mine.length) return [];
+  await db.update(tenantAccess).set({ failedAttempts: 0, lastOpenedAt: new Date() }).where(inArray(tenantAccess.id, mine.map((r) => r.id)));
+  // A family member sharing the number with another ID: this wasn't a wrong try on their page.
+  const others = open.filter((r) => r.idLast4 !== digits).map((r) => r.id);
+  if (others.length) await db.update(tenantAccess).set({ failedAttempts: sql`greatest(${tenantAccess.failedAttempts} - 1, 0)` }).where(inArray(tenantAccess.id, others));
+  return Promise.all(mine.map(async (r) => ({ accessId: r.id, officeName: r.officeName, token: await readToken(db, r) })));
+}
+
+export async function logInTenant(mobile: string, digits: string) {
+  const pages = await findByMobile(getDb(), mobile, digits);
+  if (pages.length) await remember(pages.map((p) => p.accessId));
+  return pages.map(({ token, officeName }) => ({ token, officeName }));
 }
 
 // The tenant behind a link, only when this browser has already passed the digits check for it.
 export async function portalTenant(token: string) {
-  const value = unsign((await cookies()).get(COOKIE)?.value);
+  const ids = await openIds();
   const access = await findAccess(getDb(), token);
   if (!access) return { access: null, open: false } as const;
-  const [id, exp] = (value ?? "").split(":");
-  return { access, open: id === access.accessId && Number(exp) > Date.now() / 1000 } as const;
+  return { access, open: ids.includes(access.accessId) } as const;
 }
 
 export async function requirePortal(token: string) {

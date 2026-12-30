@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AuthShell } from "@/components/AuthShell";
+import { AuthSwitch } from "@/components/AuthSwitch";
 import { SignupForm } from "@/components/AuthForms";
 import { RichT } from "@/components/Legal";
 import { messages, T } from "@/lib/i18n";
@@ -7,6 +8,7 @@ import { messages, T } from "@/lib/i18n";
 export default function SignupPage() {
   return (
     <AuthShell>
+      <AuthSwitch current="office" />
       <h1>
         <T k="signup.title" />
       </h1>

@@ -178,11 +178,22 @@ export async function editTenant(db: Db, ctx: OfficeCtx, id: string, v: { name: 
 
 export const MAX_ATTEMPTS = 5;
 
+// The link's token, or a fresh one when it was stored under another key.
+export async function readToken(db: Db, row: { id: string; tokenEnc: string }) {
+  try {
+    return decryptText(row.tokenEnc);
+  } catch {
+    const t = newToken();
+    await db.update(tenantAccess).set({ tokenHash: t.hash, tokenEnc: t.enc }).where(eq(tenantAccess.id, row.id));
+    return t.token;
+  }
+}
+
 export async function tenantLink(db: Db, ctx: OfficeCtx, tenantId: string) {
   await ownTenant(db, ctx, tenantId);
   const [row] = await db.select().from(tenantAccess).where(eq(tenantAccess.tenantId, tenantId)).limit(1);
   if (!row) return null;
-  return { token: decryptText(row.tokenEnc), lastOpenedAt: row.lastOpenedAt, locked: row.failedAttempts >= MAX_ATTEMPTS };
+  return { token: await readToken(db, row), lastOpenedAt: row.lastOpenedAt, locked: row.failedAttempts >= MAX_ATTEMPTS };
 }
 
 // A new link replaces the old one, which stops working at once (its row, and so its cookie, is gone).

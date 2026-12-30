@@ -34,7 +34,7 @@ async function Chat({ params }: Pick<Props, "params">) {
           {messages.map((m) => (
             <div key={m.id} className={`bubble${m.fromTenant ? "" : " is-mine"}`}>
               <p className="pre">{m.body}</p>
-              <small>{m.author} · <Day at={m.createdAt} /></small>
+              <small><bdi>{m.author}</bdi> · <Day at={m.createdAt} /></small>
             </div>
           ))}
           <ChatEnd key={messages.length} read={unread ? readChat.bind(null, tenantId) : undefined} />

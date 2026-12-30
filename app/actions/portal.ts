@@ -43,6 +43,27 @@ type S = ActionState;
 export async function enterPortal(_: S, f: FormData) {
   return guard(() => portal.openPortal(text(f, "token"), text(f, "digits")), "op.saved");
 }
+export type TenantLoginState = { error?: MessageKey; mobile?: string; pages?: { token: string; officeName: string }[] };
+export async function tenantLogIn(_: TenantLoginState, f: FormData): Promise<TenantLoginState> {
+  const mobile = text(f, "mobile");
+  const digits = text(f, "digits");
+  if (!mobile || !digits) return { error: "error.required", mobile };
+  let pages;
+  try {
+    pages = await portal.logInTenant(mobile, digits);
+  } catch (error) {
+    console.error("tenant log-in failed", error);
+    return { error: "error.generic", mobile };
+  }
+  // One message for every miss, so the form doesn't tell strangers whose number is registered.
+  if (!pages.length) return { error: "tlogin.failed", mobile };
+  if (pages.length === 1) redirect(`/t/${pages[0].token}`);
+  return { pages };
+}
+export async function tenantLogOut() {
+  await portal.closePortal();
+  redirect("/login/tenant");
+}
 export async function tenantRequest(_: S, f: FormData) {
   return asTenant(f, "portal.requestSent", async (db, t) => {
     if (attached(f.get("photo")) && (await isDemoOffice(db, t.officeId))) throw new OpError("demo.fileOff");

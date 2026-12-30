@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
-import { enterPortal, tenantAccept, tenantDecline, tenantMessage, tenantRate, tenantRequest } from "@/app/actions/portal";
+import { enterPortal, tenantAccept, tenantDecline, tenantLogOut, tenantMessage, tenantRate, tenantRequest } from "@/app/actions/portal";
 import { ActionForm, ChatEnd, Select } from "@/components/ActionForm";
 import { DualDate } from "@/components/DualDate";
-import { Day, EjarLink, Empty, Field, Reveal, Sar, Section, Status, Two } from "@/components/office";
+import { Col, Day, Duo, EjarLink, Empty, Field, Reveal, Sar, Status, Two } from "@/components/office";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getDb } from "@/db";
 import { REQUEST_CATEGORIES } from "@/db/schema";
@@ -20,7 +21,7 @@ export default function TenantPortalPage({ params }: Props) {
   return (
     <>
       <SiteHeader />
-      <main className="wrap portal">
+      <main className="wrap dash portal is-wide">
         <Suspense fallback={<p className="dash-loading"><T k="dashboard.loading" /></p>}>
           <Portal params={params} />
         </Suspense>
@@ -37,6 +38,7 @@ async function Portal({ params }: Pick<Props, "params">) {
       <div className="auth-card portal-gate">
         <h1><T k="portal.badLink" /></h1>
         <p><T k="portal.badLinkBody" /></p>
+        <p className="auth-alt"><Link href="/login/tenant"><T k="tlogin.title" /></Link></p>
       </div>
     );
   }
@@ -60,17 +62,26 @@ async function Portal({ params }: Pick<Props, "params">) {
   const db = getDb();
   const [d, photos, steps] = await Promise.all([portalData(db, access), portalPhotos(db, access), portalSteps(db, access)]);
   const c = d.current;
-  const next = d.installments[0];
   const offer = d.offer;
 
   return (
     <>
-      <p className="dash-eyebrow">{access.officeName}</p>
-      <h1><T k="portal.hello" vars={{ name: access.name }} /></h1>
+      <div className="dash-top">
+        <div>
+          <p className="dash-eyebrow">{access.officeName}</p>
+          <h1><T k="portal.hello" vars={{ name: access.name }} /></h1>
+        </div>
+        <div className="dash-actions">
+          {access.officePhone && <a className="btn btn-quiet btn-sm" href={`tel:${access.officePhone}`}><T k="portal.call" /></a>}
+          <form action={tenantLogOut}><button type="submit" className="btn btn-quiet btn-sm"><T k="dashboard.logout" /></button></form>
+        </div>
+      </div>
 
-      {offer && offer.status !== "withdrawn" && (
-        <section className="dash-section dash-card stack is-offer">
-          <h2 className="dash-h2"><T k="portal.offer" /></h2>
+      <Duo tint="properties">
+        <div className="col-stack">
+          {offer && offer.status !== "withdrawn" && (
+            <div className="is-offer"><Col title="portal.offer">
+              <div className="stack">
           <p className="dash-big"><Sar n={offer.newRent} /></p>
           <p className="dash-muted"><T k="col.start" />: <DualDate iso={offer.newStart} /><br /><T k="col.end" />: <DualDate iso={offer.newEnd} /></p>
           {offer.note && <p className="pre">{offer.note}</p>}
@@ -82,35 +93,23 @@ async function Portal({ params }: Pick<Props, "params">) {
           ) : (
             <p className="notice"><T k={offer.status === "accepted" ? "portal.offerYesDone" : "portal.offerNoDone"} /></p>
           )}
-        </section>
-      )}
-
-      {c && (
-        <section className="dash-section dash-card stack">
-          <h2 className="dash-h2"><T k="portal.contract" /></h2>
-          <p className="dash-big"><Two t={unitText(c)} />, <Two t={buildingText(c)} /></p>
-          <dl className="facts">
-            <div><dt><T k="col.start" /></dt><dd><DualDate iso={c.startDate} /></dd></div>
-            <div><dt><T k="col.end" /></dt><dd><DualDate iso={c.endDate} /></dd></div>
-            <div><dt><T k="col.rent" /></dt><dd><Sar n={c.annualRent} /></dd></div>
-            {next && <div><dt><T k="portal.next" /></dt><dd><Sar n={next.amount} /> · <DualDate iso={next.dueDate} /></dd></div>}
-          </dl>
-          <div className="notice notice-row"><span><T k="portal.payEjar" /></span><EjarLink /></div>
-          {access.officePhone && <a className="btn btn-quiet btn-sm" href={`tel:${access.officePhone}`}><T k="portal.call" /></a>}
-        </section>
-      )}
-
-      {d.notices.length > 0 && (
-        <Section title="portal.notices">
-          <ul className="rows">
-            {d.notices.map((n) => (
-              <li key={n.id} className="row"><span className="row-main"><b>{n.title}</b><span className="pre">{n.body}</span><small><Day at={n.createdAt} /></small></span></li>
-            ))}
-          </ul>
-        </Section>
-      )}
-
-      <Section title="portal.requests">
+              </div>
+            </Col></div>
+          )}
+          <Col title="portal.contract">
+            {c ? (
+              <>
+                <p className="dash-big"><Two t={unitText(c)} />, <Two t={buildingText(c)} /></p>
+                {d.live.length === 0 && <Status k="lease.ended" value="ended" />}
+                <dl className="facts">
+                  <div><dt><T k="col.start" /></dt><dd><DualDate iso={c.startDate} /></dd></div>
+                  <div><dt><T k="col.end" /></dt><dd><DualDate iso={c.endDate} /></dd></div>
+                  <div><dt><T k="col.rent" /></dt><dd><Sar n={c.annualRent} /></dd></div>
+                </dl>
+              </>
+            ) : <Empty k="portal.noContract" />}
+          </Col>
+          <Col title="portal.requests" lede="portal.requestsLede">
         {d.live.length > 0 && (
           <Reveal label="portal.newRequest">
             <ActionForm action={tenantRequest} submit="portal.sendRequest" hidden={{ token }} reset>
@@ -158,16 +157,35 @@ async function Portal({ params }: Pick<Props, "params">) {
             </li>
           ))}
         </ul>
-      </Section>
-
-      <Section title="portal.chat">
-        <div className="dash-card">
+          </Col>
+        </div>
+        <div className="col-stack">
+          {c && (
+            <Col title="portal.payments">
+              {d.installments.length === 0 && <Empty k="portal.noPayments" />}
+              <ul className="mini pays">
+                {d.installments.slice(0, 4).map((i) => <li key={i.id}><DualDate iso={i.dueDate} /><b><Sar n={i.amount} /></b></li>)}
+              </ul>
+              {d.installments.length > 4 && <p className="dash-muted"><T k="portal.morePayments" vars={{ n: String(d.installments.length - 4) }} /></p>}
+              <div className="col-foot notice-row"><span><T k="portal.payEjar" /></span><EjarLink /></div>
+            </Col>
+          )}
+          {d.notices.length > 0 && (
+            <Col title="portal.notices">
+          <ul className="rows">
+            {d.notices.map((n) => (
+              <li key={n.id} className="row"><span className="row-main"><b>{n.title}</b><span className="pre">{n.body}</span><small><Day at={n.createdAt} /></small></span></li>
+            ))}
+          </ul>
+            </Col>
+          )}
+          <Col title="portal.chat" lede="portal.chatLede">
           <div className="chat">
             {d.chat.length === 0 && <p className="dash-muted"><T k="msg.startChat" /></p>}
             {d.chat.map((m) => (
               <div key={m.id} className={`bubble${m.fromTenant ? " is-mine" : ""}`}>
                 <p className="pre">{m.body}</p>
-                <small>{m.author} · <Day at={m.createdAt} /></small>
+                <small><bdi>{m.author}</bdi> · <Day at={m.createdAt} /></small>
               </div>
             ))}
             <ChatEnd key={d.chat.length} />
@@ -175,18 +193,18 @@ async function Portal({ params }: Pick<Props, "params">) {
           <ActionForm action={tenantMessage} submit="msg.send" hidden={{ token }} reset showOk={false} className="chat-form">
             <Field label="msg.write"><textarea name="body" rows={2} /></Field>
           </ActionForm>
-        </div>
-      </Section>
-
-      {d.docs.length > 0 && (
-        <Section title="portal.docs">
+          </Col>
+          {d.docs.length > 0 && (
+            <Col title="portal.docs">
           <ul className="rows">
             {d.docs.map((f) => (
               <li key={f.id}><a className="row" href={`/t/${token}/files/${f.id}`} target="_blank" rel="noopener"><span className="row-main"><b><bdi>{f.name}</bdi></b><small><T k={`doc.k.${f.kind}`} /></small></span></a></li>
             ))}
           </ul>
-        </Section>
-      )}
+            </Col>
+          )}
+        </div>
+      </Duo>
     </>
   );
 }

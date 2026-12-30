@@ -8,11 +8,12 @@
 // Anthropic budget. It already holds more contracts than the free limit, so AI imports stay off.
 //
 // Imports use relative paths with extensions so Node can run this file directly (scripts/seed-demo.mts).
-import { and, count, eq } from "drizzle-orm";
+import { and, count, eq, isNull } from "drizzle-orm";
 import type { Db } from "../db/index.ts";
 import {
-  accounts, announcements, buildings, chatMessages, contracts, costs, installments, maintenanceRequests, memberships, moveOuts, offices, owners, renewalOffers, requestEvents, tasks, tenants, units, users,
+  accounts, announcements, buildings, chatMessages, contracts, costs, installments, maintenanceRequests, memberships, moveOuts, offices, owners, renewalOffers, requestEvents, tasks, tenantAccess, tenants, units, users,
 } from "../db/schema.ts";
+import { newToken } from "./crypto.ts";
 import { hashPassword, verifyPassword } from "./password.ts";
 
 import { DEMO_EMAIL, DEMO_PASSWORD } from "./demo-account.ts";
@@ -172,6 +173,14 @@ export async function seedDemo(db: Db, today = new Date()): Promise<DemoSeedResu
   }
 
   result.activityAdded = await addActivity(db, officeId, member.id, today);
+
+  // 6. Every demo tenant can log in at /login/tenant, and nobody stays locked out by a visitor's guesses.
+  await db.update(tenantAccess).set({ failedAttempts: 0 }).where(eq(tenantAccess.officeId, officeId));
+  const closed = await db.select({ id: tenants.id }).from(tenants).leftJoin(tenantAccess, eq(tenantAccess.tenantId, tenants.id)).where(and(eq(tenants.officeId, officeId), isNull(tenantAccess.id)));
+  for (const { id } of closed) {
+    const t = newToken();
+    await db.insert(tenantAccess).values({ officeId, tenantId: id, tokenHash: t.hash, tokenEnc: t.enc });
+  }
   return result;
 }
 
