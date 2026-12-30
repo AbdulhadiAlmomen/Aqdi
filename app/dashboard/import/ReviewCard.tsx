@@ -80,7 +80,7 @@ export function ReviewCard({ draft, flags: initialFlags, onDiscard }: { draft: D
       <input name={key} type="date" value={values[key]} onChange={set(key)} />
       {isValidIsoDate(values[key]) && (
         <small className="rv-dual">
-          <DualDate iso={values[key]} />
+          <DualDate iso={values[key]} hijri={flags[key]?.includes("hijriMismatch")} />
         </small>
       )}
       {printed && flags[key]?.includes("hijriMismatch") && (

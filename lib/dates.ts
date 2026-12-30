@@ -40,19 +40,25 @@ export function normalizeHijri(text: string | null | undefined) {
   return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 }
 
-// "١ رجب ١٤٤٨هـ · 10 ديسمبر 2026م" / "1 Rajab 1448 · 10 Dec 2026" (CLAUDE.md date rule).
-export function formatDual(iso: string, lang: "ar" | "en") {
-  const opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" };
+// "10 ديسمبر 2026" / "10 Dec 2026": how every date is shown (CLAUDE.md date rule).
+export function formatDate(iso: string, lang: "ar" | "en") {
   if (lang === "ar") {
-    const h = parts(iso, "ar-SA-u-ca-islamic-umalqura-nu-arab", opts);
-    const g = parts(iso, "ar-SA-u-ca-gregory-nu-latn", opts);
-    return `${h("day")} ${h("month")} ${h("year").replace(/\s*هـ$/, "")}هـ · ${g("day")} ${g("month")} ${g("year")}م`;
+    const g = parts(iso, "ar-SA-u-ca-gregory-nu-latn", { day: "numeric", month: "long", year: "numeric" });
+    return `${g("day")} ${g("month")} ${g("year")}`;
   }
-  const h = parts(iso, "en-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "numeric", year: "numeric" });
-  const g = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" })
+  return new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" })
     .format(toUtcDate(iso))
     .replace("Sept", "Sep");
-  return `${h("day")} ${HIJRI_EN[Number(h("month")) - 1]} ${h("year").replace(/\D/g, "")} · ${g}`;
+}
+
+// "١ رجب ١٤٤٨هـ" / "1 Rajab 1448 AH": added after it for people who turned Hijri on in Settings.
+export function formatHijri(iso: string, lang: "ar" | "en") {
+  if (lang === "ar") {
+    const h = parts(iso, "ar-SA-u-ca-islamic-umalqura-nu-arab", { day: "numeric", month: "long", year: "numeric" });
+    return `${h("day")} ${h("month")} ${h("year").replace(/\s*هـ$/, "")}هـ`;
+  }
+  const h = parts(iso, "en-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "numeric", year: "numeric" });
+  return `${h("day")} ${HIJRI_EN[Number(h("month")) - 1]} ${h("year").replace(/\D/g, "")} AH`;
 }
 
 // Whole and part months from start to end inclusive (a 15 Mar – 14 Mar lease is 12 months).

@@ -28,7 +28,7 @@ You're working as a technical co-founder, not just writing code to a prompt.
 
 - Arabic first (right-to-left), English second. No hard-coded text: everything goes through translations.
 - The real estate office is the paying account. Buildings and units live inside it. Staff can be limited to specific buildings.
-- Dates always show both calendars: Hijri first, then Gregorian with the month name. English: "1 Rajab 1448 · 10 Dec 2026". Arabic: "١ رجب ١٤٤٨هـ · 10 ديسمبر 2026م", Hijri in Arabic digits (`ar-SA-u-ca-islamic-umalqura-nu-arab`), Gregorian in Western digits (`ar-SA-u-ca-gregory-nu-latn`). Never one calendar alone.
+- Dates show the Gregorian calendar by default, with the month name and Western digits: "10 Dec 2026" / "10 ديسمبر 2026" (`ar-SA-u-ca-gregory-nu-latn`). Never number-only formats. People can turn on the Hijri date in Settings; it then follows the Gregorian one: "10 Dec 2026 · 1 Rajab 1448 AH" / "10 ديسمبر 2026 · ١ رجب ١٤٤٨هـ" (Umm al-Qura, Arabic digits in Arabic: `ar-SA-u-ca-islamic-umalqura-nu-arab`). Decided 30 Dec 2026; the brief still has the older both-calendars rule.
 - Prices, totals and calculations use Western digits (0–9) in both languages, e.g. "5,000 ريال" (format Arabic with `ar-SA-u-nu-latn`). The Hijri date on the Arabic side is the only place with Arabic digits.
 - Billing is once a year, per unit. Tenants never pay.
 - The portal (contracts, rent, maintenance) is the main product. Bookable services are a small side feature.

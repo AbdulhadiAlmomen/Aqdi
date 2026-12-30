@@ -29,8 +29,8 @@ export function MonthName({ month }: { month: string }) {
   const my = { month: "long", year: "numeric" } as const;
   return (
     <>
-      <span lang="ar">{hijri("ar-SA-u-ca-islamic-umalqura")} · {name(first, "ar-SA-u-ca-gregory-nu-latn", my)}م</span>
-      <span lang="en">{hijri("en-u-ca-islamic-umalqura")} · {name(first, "en-GB", my)}</span>
+      <span lang="ar">{name(first, "ar-SA-u-ca-gregory-nu-latn", my)}<span className="hj"> · {hijri("ar-SA-u-ca-islamic-umalqura")}</span></span>
+      <span lang="en">{name(first, "en-GB", my)}<span className="hj"> · {hijri("en-u-ca-islamic-umalqura")}</span></span>
     </>
   );
 }

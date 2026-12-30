@@ -50,26 +50,15 @@ export function initHome(gsapLib, ScrollTriggerLib) {
       }
     };
 
-    // Dates: Hijri (Umm al-Qura) first, then Gregorian with the month name.
-    // Arabic: Hijri in Arabic digits, Gregorian in Western digits.
-    var HIJRI_EN = ['Muharram', 'Safar', 'Rabi al-Awwal', 'Rabi al-Thani', 'Jumada al-Ula', 'Jumada al-Akhirah',
-                    'Rajab', 'Shaban', 'Ramadan', 'Shawwal', 'Dhu al-Qadah', 'Dhu al-Hijjah'];
-    var DATE_OPTS = { day: 'numeric', month: 'long', year: 'numeric' };
-    function part(parts, type) {
-      for (var i = 0; i < parts.length; i++) if (parts[i].type === type) return parts[i].value;
-      return '';
-    }
+    // Dates: Gregorian with the month name and Western digits.
     function formatDate(d, lang) {
       try {
         if (lang === 'ar') {
-          var h = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-arab', DATE_OPTS).formatToParts(d);
-          var g = new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', DATE_OPTS).formatToParts(d);
-          return part(h, 'day') + ' ' + part(h, 'month') + ' ' + part(h, 'year') + 'هـ · ' +
-                 part(g, 'day') + ' ' + part(g, 'month') + ' ' + part(g, 'year') + 'م';
+          return new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(d)
+            .filter(function (p) { return p.type === 'day' || p.type === 'month' || p.type === 'year'; })
+            .map(function (p) { return p.value; }).join(' ');
         }
-        var he = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(d);
-        var ge = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(d).replace('Sept', 'Sep');
-        return part(he, 'day') + ' ' + HIJRI_EN[parseInt(part(he, 'month'), 10) - 1] + ' ' + part(he, 'year') + ' · ' + ge;
+        return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(d).replace('Sept', 'Sep');
       } catch {
         return d.toDateString();
       }

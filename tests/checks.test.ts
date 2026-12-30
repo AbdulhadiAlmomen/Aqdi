@@ -4,7 +4,7 @@ import { SAMPLE_CONTRACTS } from "@/lib/contracts/samples";
 import { describe, expect, it } from "vitest";
 import { checkDraft, classifyId, draftFromExtraction, hasBlocking, normalizeMobile } from "@/lib/contracts/checks";
 import { asExtraction } from "@/lib/contracts/mock-extractor";
-import { formatDual, hijriIso, normalizeHijri } from "@/lib/dates";
+import { formatDate, formatHijri, hijriIso, normalizeHijri } from "@/lib/dates";
 import sample1 from "@/samples/expected/sample-1.json";
 import sample2 from "@/samples/expected/sample-2.json";
 import sample3 from "@/samples/expected/sample-3.json";
@@ -34,8 +34,10 @@ describe("field checks", () => {
     expect(hijriIso("2026-03-15")).toBe("1447-09-26");
     expect(normalizeHijri("٢٦/٠٩/١٤٤٧")).toBe("1447-09-26");
     expect(normalizeHijri("1447-9-26")).toBe("1447-09-26");
-    expect(formatDual("2026-12-10", "en")).toBe("1 Rajab 1448 · 10 Dec 2026");
-    expect(formatDual("2026-12-10", "ar")).toBe("١ رجب ١٤٤٨هـ · 10 ديسمبر 2026م");
+    expect(formatDate("2026-12-10", "en")).toBe("10 Dec 2026");
+    expect(formatHijri("2026-12-10", "en")).toBe("1 Rajab 1448 AH");
+    expect(formatDate("2026-12-10", "ar")).toBe("10 ديسمبر 2026");
+    expect(formatHijri("2026-12-10", "ar")).toBe("١ رجب ١٤٤٨هـ");
   });
 });
 

@@ -80,6 +80,8 @@ body.switching { opacity: 0; }
 html[lang="en"] body { line-height: 1.65; }
 html[lang="en"] [lang="ar"]:not(html) { display: none; }
 html[lang="ar"] [lang="en"]:not(html) { display: none; }
+/* Hijri dates: off unless turned on in Settings (lib/hijri.ts). */
+html:not([data-hijri]) .hj { display: none; }
 bdi { unicode-bidi: isolate; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 h1, h2, h3 { font-family: var(--font-display); font-weight: 700; color: var(--ink); }
@@ -970,6 +972,7 @@ footer .legal-links { margin-top: 0; }
 .op-empty { margin: 0; padding: 20px 24px; border-radius: 16px; background: var(--brass-soft); color: var(--ink-2); }
 .check { display: flex; align-items: center; gap: 10px; font-size: 15px; cursor: pointer; }
 .check input { width: 20px; height: 20px; accent-color: var(--palm); flex: none; }
+.col > .check { padding-block: 16px; }
 .checks { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
 .checks-box { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
 

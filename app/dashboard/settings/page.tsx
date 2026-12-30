@@ -2,10 +2,13 @@ import Link from "next/link";
 import { changePassword, saveSettings } from "@/app/actions/office";
 import { ActionForm } from "@/components/ActionForm";
 import { Team } from "@/components/dash/team";
+import { DualDate } from "@/components/DualDate";
+import { HijriSwitch } from "@/components/HijriSwitch";
 import { Col, Duo, Field, PageHead } from "@/components/office";
 import { currentOffice } from "@/lib/dal";
 import { isDemoAccount } from "@/lib/demo-account";
 import { T } from "@/lib/i18n";
+import { riyadhDay } from "@/lib/office/context";
 
 export default function SettingsPage() {
   return (
@@ -57,6 +60,10 @@ async function Settings() {
           <div><dt><T k="field.email" /></dt><dd><bdi dir="ltr">{member.email}</bdi></dd></div>
           <div><dt><T k="common.role" /></dt><dd><T k={`dashboard.role.${member.role}`} /></dd></div>
         </dl>
+      </Col>
+      <Col title="set.dates" lede="set.datesLede">
+        <HijriSwitch />
+        <p className="col-foot"><T k="set.today" /> <DualDate iso={riyadhDay()} /></p>
       </Col>
       <Col title="set.password">
           <ActionForm action={changePassword} submit="set.password" reset>

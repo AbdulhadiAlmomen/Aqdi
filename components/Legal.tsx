@@ -5,7 +5,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { messages, T, type MessageKey } from "@/lib/i18n";
 
 export const CONTACT_EMAIL = "hadimomen04@gmail.com";
-// When these pages last changed (shown in both calendars).
+// When these pages last changed (YYYY-MM-DD).
 const UPDATED = "2026-12-29";
 
 // A message with {placeholders} filled by elements (links), in both languages.

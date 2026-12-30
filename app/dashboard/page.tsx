@@ -9,6 +9,8 @@ import { buildingText, unitText, type Both } from "@/lib/office/labels";
 import { listBuildings, listContracts, listInstallments, listUnits } from "@/lib/office/properties";
 import { badges, listRequests, listTasks } from "@/lib/office/work";
 
+const MAX_NEXT = 7;
+
 export default function DashboardPage() {
   return (
     // The page frame is static; the signed-in part streams in once the session is checked.
@@ -35,14 +37,17 @@ async function OfficeOverview() {
     { k: "overview.ending" as const, n: ending.length, href: "/dashboard/contracts" },
   ].filter((t) => t.n > 0);
 
-  // The next things on the calendar, whatever their kind.
+  // Everything on the calendar in the next 7 days, today included, whatever its kind.
   type Next = { id: string; k: MessageKey; date: string; title: string; place?: Both; amount?: string; href: string };
-  const next = ([
+  const ahead = ([
     ...installments.map((i) => ({ id: i.id, k: "next.rent", date: i.dueDate, title: i.tenantName, place: unitText(i), amount: i.amount, href: `/dashboard/contracts/${i.contractId}` })),
     ...contracts.filter((c) => !c.replaced).map((c) => ({ id: `end-${c.id}`, k: "next.end", date: c.endDate, title: c.tenantName, place: unitText(c), href: `/dashboard/contracts/${c.id}` })),
     ...tasks.filter((t) => !t.doneAt).map((t) => ({ id: t.id, k: "next.task", date: t.dueDate, title: t.title, href: "/dashboard/maintenance" })),
     ...requests.filter((r) => r.scheduledFor && r.status !== "done" && r.status !== "cancelled").map((r) => ({ id: r.id, k: "next.visit", date: r.scheduledFor!, title: r.description, place: unitText(r), href: `/dashboard/maintenance/${r.id}` })),
-  ] as Next[]).filter((n) => n.date >= day).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 7);
+  ] as Next[]).filter((n) => n.date >= day).sort((a, b) => a.date.localeCompare(b.date));
+  const week = ahead.filter((n) => n.date <= addDays(day, 6));
+  const next = week.slice(0, MAX_NEXT);
+  const later = week.length === 0 ? ahead[0] : undefined;
   const quick: { k: MessageKey; href: string }[] = [
     { k: "quick.request", href: "/dashboard/maintenance?add=request" },
     { k: "quick.task", href: "/dashboard/maintenance?add=task" },
@@ -145,13 +150,13 @@ async function OfficeOverview() {
               </Col>
             )}
           </div>
-          {contracts.length === 0 && next.length === 0 ? (
+          {contracts.length === 0 && week.length === 0 ? (
           <Col title="overview.start" lede="overview.startLede">
             {!member.scope && <ColLink href="/dashboard/import" k="nav.import" />}
             <Start k="con.none" steps={["con.how1", "con.how2", "con.how3"]} />
           </Col>
           ) : (
-          <Col title="overview.next">
+          <Col title="overview.next" lede="overview.nextLede">
             {next.length === 0 && <Empty k="overview.nextNone" />}
             <ul className="rows">
               {next.map((n) => (
@@ -166,6 +171,10 @@ async function OfficeOverview() {
                 </li>
               ))}
             </ul>
+            {week.length > next.length && <p className="col-foot"><T k="overview.nextMore" vars={{ n: String(week.length - next.length) }} /></p>}
+            {later && (
+              <p className="col-foot"><T k="overview.nextLater" /> <Link href={later.href} className="dash-link">{later.title}</Link> · <T k={later.k} /> · <DualDate iso={later.date} /></p>
+            )}
           </Col>
           )}
         </Duo>
