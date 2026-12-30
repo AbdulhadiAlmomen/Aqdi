@@ -1,0 +1,99 @@
+{
+  "contractNumber": "20627395104",
+  "startDateGregorian": "2026-12-05",
+  "startDateHijri": "1448-06-25",
+  "endDateGregorian": "2027-12-04",
+  "endDateHijri": "1449-07-06",
+  "tenantName": "كريم حسن عبدالعال",
+  "tenantNationality": "مصري",
+  "tenantIdType": "iqama",
+  "tenantIdNumber": "2319904475",
+  "tenantMobile": "+966537718402",
+  "propertyCity": "الدمام",
+  "propertyDistrict": "الشاطئ",
+  "propertyStreet": "شارع الأمير محمد بن فهد",
+  "buildingNumber": "3194",
+  "postalCode": "32414",
+  "additionalNumber": "6052",
+  "deedNumber": "430682117943",
+  "unitNumber": "9",
+  "unitType": "شقة",
+  "unitFloor": "3",
+  "unitArea": 96,
+  "annualRent": 30000,
+  "paymentCycle": "monthly",
+  "installments": [
+    {
+      "number": 1,
+      "dueDateGregorian": "2026-12-05",
+      "dueDateHijri": "1448-06-25",
+      "amount": 2500
+    },
+    {
+      "number": 2,
+      "dueDateGregorian": "2027-01-05",
+      "dueDateHijri": "1448-07-27",
+      "amount": 2500
+    },
+    {
+      "number": 3,
+      "dueDateGregorian": "2027-02-05",
+      "dueDateHijri": "1448-08-28",
+      "amount": 2500
+    },
+    {
+      "number": 4,
+      "dueDateGregorian": "2027-03-05",
+      "dueDateHijri": "1448-09-26",
+      "amount": 2500
+    },
+    {
+      "number": 5,
+      "dueDateGregorian": "2027-04-05",
+      "dueDateHijri": "1448-10-28",
+      "amount": 2500
+    },
+    {
+      "number": 6,
+      "dueDateGregorian": "2027-05-05",
+      "dueDateHijri": "1448-11-28",
+      "amount": 2500
+    },
+    {
+      "number": 7,
+      "dueDateGregorian": "2027-06-05",
+      "dueDateHijri": "1448-12-30",
+      "amount": 2500
+    },
+    {
+      "number": 8,
+      "dueDateGregorian": "2027-07-05",
+      "dueDateHijri": "1449-02-01",
+      "amount": 2500
+    },
+    {
+      "number": 9,
+      "dueDateGregorian": "2027-08-05",
+      "dueDateHijri": "1449-03-03",
+      "amount": 2500
+    },
+    {
+      "number": 10,
+      "dueDateGregorian": "2027-09-05",
+      "dueDateHijri": "1449-04-04",
+      "amount": 2500
+    },
+    {
+      "number": 11,
+      "dueDateGregorian": "2027-10-05",
+      "dueDateHijri": "1449-05-05",
+      "amount": 2500
+    },
+    {
+      "number": 12,
+      "dueDateGregorian": "2027-11-05",
+      "dueDateHijri": "1449-06-06",
+      "amount": 2500
+    }
+  ]
+}

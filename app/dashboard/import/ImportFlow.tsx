@@ -131,6 +131,7 @@ export function ImportFlow() {
               <T k={`importError.${item.result.error}` as MessageKey} />
             </p>
           )}
+          {item.result?.ok && item.result.prepared && <p className="notice"><T k="import.prepared" /></p>}
           {item.result?.ok && (
             <ReviewCard
               draft={item.result.draft}

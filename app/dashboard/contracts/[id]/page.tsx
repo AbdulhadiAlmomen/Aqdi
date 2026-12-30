@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { removeContract } from "@/app/actions/office";
+import { ActionForm } from "@/components/ActionForm";
 import { DualDate } from "@/components/DualDate";
 import { EjarLink, Sar, Section, Status, Two } from "@/components/office";
 import { officeContext } from "@/lib/dal";
@@ -59,6 +61,12 @@ async function Contract({ params }: Pick<Props, "params">) {
           </table>
         </div>
       </Section>
+      {ctx.role === "admin" && (
+        <div className="danger">
+          <p><T k="con.deleteHint" /></p>
+          <ActionForm action={removeContract} hidden={{ id: c.id }} submit="con.delete" quiet small confirm showOk={false} />
+        </div>
+      )}
     </>
   );
 }

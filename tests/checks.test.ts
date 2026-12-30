@@ -1,9 +1,16 @@
+import { readFileSync } from "node:fs";
+import { preparedSample } from "@/lib/contracts/prepared";
+import { SAMPLE_CONTRACTS } from "@/lib/contracts/samples";
 import { describe, expect, it } from "vitest";
 import { checkDraft, classifyId, draftFromExtraction, hasBlocking, normalizeMobile } from "@/lib/contracts/checks";
 import { asExtraction } from "@/lib/contracts/mock-extractor";
 import { formatDual, hijriIso, normalizeHijri } from "@/lib/dates";
 import sample1 from "@/samples/expected/sample-1.json";
 import sample2 from "@/samples/expected/sample-2.json";
+import sample3 from "@/samples/expected/sample-3.json";
+import sample4 from "@/samples/expected/sample-4.json";
+import sampleEn3 from "@/samples/expected/sample-en-3.json";
+import sampleEn4 from "@/samples/expected/sample-en-4.json";
 import sampleEn1 from "@/samples/expected/sample-en-1.json";
 import sampleEn2 from "@/samples/expected/sample-en-2.json";
 
@@ -34,7 +41,7 @@ describe("field checks", () => {
 
 describe("drafts from extraction", () => {
   it("a perfect read of any sample (Arabic or English) has no flags", () => {
-    for (const s of [sample1, sample2, sampleEn1, sampleEn2]) {
+    for (const s of [sample1, sample2, sample3, sample4, sampleEn1, sampleEn2, sampleEn3, sampleEn4]) {
       const { draft, flags } = draftFromExtraction(asExtraction(s));
       expect(flags).toEqual({});
       expect(draft.tenantId.last4).toBe(s.tenantIdNumber.slice(-4));
@@ -98,5 +105,16 @@ describe("drafts from extraction", () => {
     const { draft } = draftFromExtraction(asExtraction(sample1));
     const flags = checkDraft({ ...draft, fields: { ...draft.fields, endDate: "2026-03-01" } });
     expect(flags.endDate).toContain("dateOrder");
+  });
+});
+
+describe("samples without the AI reader", () => {
+  it("knows every sample offered on the import page, and nothing else", () => {
+    for (const s of SAMPLE_CONTRACTS) {
+      const pdf = readFileSync(`public/samples/${s.file}.pdf`);
+      const expected = JSON.parse(readFileSync(`samples/expected/${s.file}.json`, "utf8"));
+      expect(preparedSample(pdf)?.contractNumber).toBe(expected.contractNumber);
+    }
+    expect(preparedSample(new TextEncoder().encode("%PDF-1.7 someone's real contract"))).toBeNull();
   });
 });

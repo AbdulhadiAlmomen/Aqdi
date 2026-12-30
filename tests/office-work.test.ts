@@ -193,4 +193,24 @@ describe("running an office", () => {
     await expect(team.createInvite(t.db, demo, "staff")).rejects.toThrow("op.demoOff");
     expect((await work.listRequests(t.db, demo)).length).toBe(5);
   });
+
+  it("deletes a contract, or a tenant with everything of theirs, for admins of that office only", async () => {
+    await expect(props.deleteContract(t.db, a, ids.b1.contract)).rejects.toThrow("op.notFound");
+    await expect(props.deleteTenant(t.db, a, ids.b1.tenant)).rejects.toThrow("op.notFound");
+    await lease(a, "gone");
+    const x = ids.gone;
+    await expect(props.deleteContract(t.db, staff, x.contract)).rejects.toThrow("op.adminOnly");
+    await expect(props.deleteTenant(t.db, staff, x.tenant)).rejects.toThrow("op.adminOnly");
+
+    await props.deleteContract(t.db, a, x.contract);
+    expect(await t.db.select().from(installments).where(eq(installments.contractId, x.contract))).toEqual([]);
+    expect((await props.listTenants(t.db, a)).some((r) => r.id === x.tenant)).toBe(true);
+
+    await lease(a, "gone2");
+    const y = ids.gone2;
+    await props.deleteTenant(t.db, a, y.tenant);
+    expect(await props.listContracts(t.db, a, { contractId: y.contract })).toEqual([]);
+    expect((await props.listUnits(t.db, a)).some((u) => u.id === y.unit)).toBe(true);
+    expect(await props.listContracts(t.db, b, { contractId: ids.b1.contract })).toHaveLength(1);
+  });
 });

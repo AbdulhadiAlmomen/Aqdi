@@ -1,13 +1,16 @@
-// Builds the fake sample contracts: node samples/make-samples.mjs
+// Builds the fake sample contracts: node samples/make-samples.mjs [names…], e.g. sample-3 sample-en-3
+// (no names = all). Samples 3 and 4 are the ones offered on the import page; 1 and 2 stay for the tests.
 // Everything in them is made up (people, IDs, phones, deeds, addresses). They follow the section
 // order of an Ejar unified residential lease so the import can be tested and demoed without real
 // tenant data. They carry a "sample, not a real contract" banner and no Ejar logo, seal or QR code.
 // Two Arabic samples (as real Ejar contracts are filled in) and two English ones, so a reader who
 // doesn't read Arabic can follow every value through the import.
 // Writes public/samples/<name>.pdf (served by the site, printed by Google Chrome headless)
-// and samples/expected/<name>.json (the right answers, used by tests and the mock reader).
+// and samples/expected/<name>.json (the right answers, used by tests, the mock reader and
+// lib/contracts/prepared.ts), then samples/hashes.json (each PDF's fingerprint).
 import { execFileSync } from "node:child_process";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -59,6 +62,50 @@ const SAMPLES = [
     property: { type: "Residential building", use: "Family residential", floors: "4", units: "12" },
     unit: { type: "Apartment", number: "10", floor: "3", area: 104.5, rooms: "2", furnished: "Partly furnished", electric: "40719934", water: "77651208" },
     annualRent: 30000, cycle: { label: "Quarterly", key: "quarterly", months: 3 }, deposit: 1500,
+  },
+  {
+    file: "sample-3", lang: "ar", contractNumber: "20624180573", sealedOn: "2026-10-26", start: "2026-11-01", end: "2027-10-31", sealedAt: "الخبر",
+    lessor: { name: "عبدالله بن ناصر الدوسري", nationality: "سعودي", idType: "هوية وطنية", id: "1052093847", mobile: "0504417396" },
+    tenant: { name: "سلمان فهد الغامدي", nationality: "سعودي", idType: "هوية وطنية", idTypeKey: "national_id", id: "1087720316", mobile: "0556039128", email: "salman.sample@example.test" },
+    broker: { name: "مكتب النور العقاري", cr: "1010987654", phone: "0114567890" },
+    deed: { number: "330271904658", date: "1442/11/05", issuer: "كتابة العدل بالخبر" },
+    address: { city: "الخبر", district: "العقربية", street: "شارع الملك خالد", building: "5836", postal: "34446", additional: "2917" },
+    property: { type: "عمارة", use: "سكني عائلي", floors: "4", units: "10" },
+    unit: { type: "شقة", number: "5", floor: "2", area: 138, rooms: "4", furnished: "غير مؤثثة", electric: "40673318", water: "77519026" },
+    annualRent: 48000, cycle: { label: "ربع سنوي", key: "quarterly", months: 3 }, deposit: 2500,
+  },
+  {
+    file: "sample-4", lang: "ar", contractNumber: "20627395104", sealedOn: "2026-11-29", start: "2026-12-05", end: "2027-12-04", sealedAt: "الدمام",
+    lessor: { name: "شركة الواحة للتطوير العقاري", nationality: "—", idType: "سجل تجاري", id: "2050718364", mobile: "0138220047" },
+    tenant: { name: "كريم حسن عبدالعال", nationality: "مصري", idType: "إقامة", idTypeKey: "iqama", id: "2319904475", mobile: "+966537718402", email: "karim.sample@example.test" },
+    broker: { name: "مكتب النور العقاري", cr: "1010987654", phone: "0114567890" },
+    deed: { number: "430682117943", date: "1444/01/19", issuer: "كتابة العدل بالدمام" },
+    address: { city: "الدمام", district: "الشاطئ", street: "شارع الأمير محمد بن فهد", building: "3194", postal: "32414", additional: "6052" },
+    property: { type: "عمارة", use: "سكني عائلي", floors: "5", units: "15" },
+    unit: { type: "شقة", number: "9", floor: "3", area: 96, rooms: "2", furnished: "مؤثثة", electric: "40915572", water: "77268430" },
+    annualRent: 30000, cycle: { label: "شهري", key: "monthly", months: 1 }, deposit: 2500,
+  },
+  {
+    file: "sample-en-3", lang: "en", contractNumber: "20625071846", sealedOn: "2026-11-03", start: "2026-11-10", end: "2027-11-09", sealedAt: "Al Khobar",
+    lessor: { name: "Majed Saleh Al-Qahtani", nationality: "Saudi", idType: "National ID", id: "1073381954", mobile: "0506624183" },
+    tenant: { name: "Turki Abdulaziz Al-Mutlaq", nationality: "Saudi", idType: "National ID", idTypeKey: "national_id", id: "1116059273", mobile: "0551940736", email: "turki.sample@example.test" },
+    broker: { name: "Al Noor Real Estate Office", cr: "1010987654", phone: "0114567890" },
+    deed: { number: "530419286075", date: "1443/06/22", issuer: "Notary, Al Khobar" },
+    address: { city: "Al Khobar", district: "Al Rakah", street: "King Faisal Road", building: "6427", postal: "34225", additional: "3581" },
+    property: { type: "Residential building", use: "Family residential", floors: "4", units: "12" },
+    unit: { type: "Apartment", number: "8", floor: "3", area: 141, rooms: "4", furnished: "Unfurnished", electric: "40386624", water: "77803915" },
+    annualRent: 52000, cycle: { label: "Quarterly", key: "quarterly", months: 3 }, deposit: 2500,
+  },
+  {
+    file: "sample-en-4", lang: "en", contractNumber: "20628813927", sealedOn: "2026-11-25", start: "2026-12-01", end: "2027-11-30", sealedAt: "Dammam",
+    lessor: { name: "Gulf Oasis Property Co.", nationality: "—", idType: "Commercial Registration", id: "2050718364", mobile: "0138220047" },
+    tenant: { name: "Daniel Santos Reyes", nationality: "Filipino", idType: "Iqama", idTypeKey: "iqama", id: "2406617358", mobile: "+966542093617", email: "daniel.sample@example.test" },
+    broker: { name: "Al Noor Real Estate Office", cr: "1010987654", phone: "0114567890" },
+    deed: { number: "630758201964", date: "1445/03/14", issuer: "Notary, Dammam" },
+    address: { city: "Dammam", district: "Al Faisaliyah", street: "King Saud Road", building: "2715", postal: "32272", additional: "7340" },
+    property: { type: "Residential building", use: "Family residential", floors: "3", units: "9" },
+    unit: { type: "Apartment", number: "4", floor: "1", area: 88.5, rooms: "2", furnished: "Partly furnished", electric: "40152893", water: "77436681" },
+    annualRent: 36000, cycle: { label: "Monthly", key: "monthly", months: 1 }, deposit: 3000,
   },
 ];
 
@@ -192,7 +239,8 @@ ${pays.map((p) => `<tr><td>${p.number}</td><td>${hijriPrinted(p.due)}</td><td>${
 
 mkdirSync(join(here, "expected"), { recursive: true });
 mkdirSync(pdfDir, { recursive: true });
-for (const s of SAMPLES) {
+const only = process.argv.slice(2);
+for (const s of SAMPLES.filter((x) => !only.length || only.includes(x.file))) {
   const htmlPath = join(here, `${s.file}.tmp.html`);
   writeFileSync(htmlPath, html(s));
   execFileSync(CHROME, ["--headless", "--disable-gpu", "--no-pdf-header-footer", "--virtual-time-budget=4000", `--print-to-pdf=${join(pdfDir, s.file + ".pdf")}`, "file://" + htmlPath], { stdio: "ignore" });
@@ -212,3 +260,6 @@ for (const s of SAMPLES) {
   writeFileSync(join(here, "expected", `${s.file}.json`), JSON.stringify(expected, null, 2) + "\n");
   console.log(`public/samples/${s.file}.pdf  (${s.lang}, ${expected.installments.length} payments, Hijri ${expected.startDateHijri} → ${expected.endDateHijri})`);
 }
+
+const hashes = Object.fromEntries(SAMPLES.map((s) => [s.file, createHash("sha256").update(readFileSync(join(pdfDir, `${s.file}.pdf`))).digest("hex")]));
+writeFileSync(join(here, "hashes.json"), JSON.stringify(hashes, null, 2) + "\n");

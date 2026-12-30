@@ -1140,6 +1140,9 @@ a.row:hover { transform: translateY(-2px); }
 .dash-stats { margin-top: 32px; }
 .btn-remove { background: none; box-shadow: none; border: 0; padding-inline: 6px; color: var(--red); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
 .btn-remove:hover { box-shadow: none; transform: none; text-decoration-thickness: 2px; }
+/* Deleting: last on the page, apart from everything else, with what goes said first. */
+.danger { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line); }
+.danger p { flex: 1 1 280px; margin: 0; color: var(--ink-2); font-size: 14px; }
 .choices { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
 .choices .reveal { margin: 0; }
 .choices .reveal[open] { flex-basis: 100%; }

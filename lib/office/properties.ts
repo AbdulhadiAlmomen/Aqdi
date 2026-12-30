@@ -200,6 +200,22 @@ export async function removeTenantLink(db: Db, ctx: OfficeCtx, tenantId: string)
   await db.delete(tenantAccess).where(eq(tenantAccess.tenantId, tenantId));
 }
 
+// Deleting a contract takes its payment schedule, renewal offers and move-out with it (foreign keys
+// cascade). The unit and the tenant stay.
+export async function deleteContract(db: Db, ctx: OfficeCtx, id: string) {
+  requireAdmin(ctx);
+  await ownContract(db, ctx, id);
+  await db.delete(contracts).where(eq(contracts.id, id));
+}
+
+// Deleting a tenant also deletes their contracts, conversation, files and private link. Maintenance
+// requests stay with the unit.
+export async function deleteTenant(db: Db, ctx: OfficeCtx, id: string) {
+  requireAdmin(ctx);
+  await ownTenant(db, ctx, id);
+  await db.delete(tenants).where(eq(tenants.id, id));
+}
+
 // ---- Renewals and move-outs ----
 
 export function listOffers(db: Db, ctx: OfficeCtx) {

@@ -1,0 +1,51 @@
+{
+  "contractNumber": "20625071846",
+  "startDateGregorian": "2026-11-10",
+  "startDateHijri": "1448-05-30",
+  "endDateGregorian": "2027-11-09",
+  "endDateHijri": "1449-06-10",
+  "tenantName": "Turki Abdulaziz Al-Mutlaq",
+  "tenantNationality": "Saudi",
+  "tenantIdType": "national_id",
+  "tenantIdNumber": "1116059273",
+  "tenantMobile": "0551940736",
+  "propertyCity": "Al Khobar",
+  "propertyDistrict": "Al Rakah",
+  "propertyStreet": "King Faisal Road",
+  "buildingNumber": "6427",
+  "postalCode": "34225",
+  "additionalNumber": "3581",
+  "deedNumber": "530419286075",
+  "unitNumber": "8",
+  "unitType": "Apartment",
+  "unitFloor": "3",
+  "unitArea": 141,
+  "annualRent": 52000,
+  "paymentCycle": "quarterly",
+  "installments": [
+    {
+      "number": 1,
+      "dueDateGregorian": "2026-11-10",
+      "dueDateHijri": "1448-05-30",
+      "amount": 13000
+    },
+    {
+      "number": 2,
+      "dueDateGregorian": "2027-02-10",
+      "dueDateHijri": "1448-09-03",
+      "amount": 13000
+    },
+    {
+      "number": 3,
+      "dueDateGregorian": "2027-05-10",
+      "dueDateHijri": "1448-12-04",
+      "amount": 13000
+    },
+    {
+      "number": 4,
+      "dueDateGregorian": "2027-08-10",
+      "dueDateHijri": "1449-03-08",
+      "amount": 13000
+    }
+  ]
+}

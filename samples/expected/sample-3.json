@@ -1,0 +1,51 @@
+{
+  "contractNumber": "20624180573",
+  "startDateGregorian": "2026-11-01",
+  "startDateHijri": "1448-05-21",
+  "endDateGregorian": "2027-10-31",
+  "endDateHijri": "1449-06-01",
+  "tenantName": "سلمان فهد الغامدي",
+  "tenantNationality": "سعودي",
+  "tenantIdType": "national_id",
+  "tenantIdNumber": "1087720316",
+  "tenantMobile": "0556039128",
+  "propertyCity": "الخبر",
+  "propertyDistrict": "العقربية",
+  "propertyStreet": "شارع الملك خالد",
+  "buildingNumber": "5836",
+  "postalCode": "34446",
+  "additionalNumber": "2917",
+  "deedNumber": "330271904658",
+  "unitNumber": "5",
+  "unitType": "شقة",
+  "unitFloor": "2",
+  "unitArea": 138,
+  "annualRent": 48000,
+  "paymentCycle": "quarterly",
+  "installments": [
+    {
+      "number": 1,
+      "dueDateGregorian": "2026-11-01",
+      "dueDateHijri": "1448-05-21",
+      "amount": 12000
+    },
+    {
+      "number": 2,
+      "dueDateGregorian": "2027-02-01",
+      "dueDateHijri": "1448-08-24",
+      "amount": 12000
+    },
+    {
+      "number": 3,
+      "dueDateGregorian": "2027-05-01",
+      "dueDateHijri": "1448-11-24",
+      "amount": 12000
+    },
+    {
+      "number": 4,
+      "dueDateGregorian": "2027-08-01",
+      "dueDateHijri": "1449-02-28",
+      "amount": 12000
+    }
+  ]
+}

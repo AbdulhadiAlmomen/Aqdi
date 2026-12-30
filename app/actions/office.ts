@@ -3,6 +3,7 @@
 import { APIError } from "better-auth/api";
 import { refresh } from "next/cache";
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import type { ActionState } from "@/components/ActionForm";
 import type { Db } from "@/db";
 import { getAuth } from "@/lib/auth";
@@ -55,7 +56,19 @@ export async function removeUnit(_: S, f: FormData) {
   return run((db, ctx) => props.deleteUnit(db, ctx, text(f, "id")));
 }
 
+// The page being looked at is gone afterwards, so these go back to the list.
+export async function removeContract(_: S, f: FormData) {
+  const result = await run((db, ctx) => props.deleteContract(db, ctx, text(f, "id")));
+  if (result.ok) redirect("/dashboard/contracts");
+  return result;
+}
+
 // ---- Tenants ----
+export async function removeTenant(_: S, f: FormData) {
+  const result = await run((db, ctx) => props.deleteTenant(db, ctx, text(f, "id")));
+  if (result.ok) redirect("/dashboard/tenants");
+  return result;
+}
 export async function saveTenant(_: S, f: FormData) {
   return run((db, ctx) => props.editTenant(db, ctx, text(f, "id"), texts(f, "name", "mobile", "nationality")));
 }

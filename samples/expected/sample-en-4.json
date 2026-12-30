@@ -1,0 +1,99 @@
+{
+  "contractNumber": "20628813927",
+  "startDateGregorian": "2026-12-01",
+  "startDateHijri": "1448-06-21",
+  "endDateGregorian": "2027-11-30",
+  "endDateHijri": "1449-07-02",
+  "tenantName": "Daniel Santos Reyes",
+  "tenantNationality": "Filipino",
+  "tenantIdType": "iqama",
+  "tenantIdNumber": "2406617358",
+  "tenantMobile": "+966542093617",
+  "propertyCity": "Dammam",
+  "propertyDistrict": "Al Faisaliyah",
+  "propertyStreet": "King Saud Road",
+  "buildingNumber": "2715",
+  "postalCode": "32272",
+  "additionalNumber": "7340",
+  "deedNumber": "630758201964",
+  "unitNumber": "4",
+  "unitType": "Apartment",
+  "unitFloor": "1",
+  "unitArea": 88.5,
+  "annualRent": 36000,
+  "paymentCycle": "monthly",
+  "installments": [
+    {
+      "number": 1,
+      "dueDateGregorian": "2026-12-01",
+      "dueDateHijri": "1448-06-21",
+      "amount": 3000
+    },
+    {
+      "number": 2,
+      "dueDateGregorian": "2027-01-01",
+      "dueDateHijri": "1448-07-23",
+      "amount": 3000
+    },
+    {
+      "number": 3,
+      "dueDateGregorian": "2027-02-01",
+      "dueDateHijri": "1448-08-24",
+      "amount": 3000
+    },
+    {
+      "number": 4,
+      "dueDateGregorian": "2027-03-01",
+      "dueDateHijri": "1448-09-22",
+      "amount": 3000
+    },
+    {
+      "number": 5,
+      "dueDateGregorian": "2027-04-01",
+      "dueDateHijri": "1448-10-24",
+      "amount": 3000
+    },
+    {
+      "number": 6,
+      "dueDateGregorian": "2027-05-01",
+      "dueDateHijri": "1448-11-24",
+      "amount": 3000
+    },
+    {
+      "number": 7,
+      "dueDateGregorian": "2027-06-01",
+      "dueDateHijri": "1448-12-26",
+      "amount": 3000
+    },
+    {
+      "number": 8,
+      "dueDateGregorian": "2027-07-01",
+      "dueDateHijri": "1449-01-26",
+      "amount": 3000
+    },
+    {
+      "number": 9,
+      "dueDateGregorian": "2027-08-01",
+      "dueDateHijri": "1449-02-28",
+      "amount": 3000
+    },
+    {
+      "number": 10,
+      "dueDateGregorian": "2027-09-01",
+      "dueDateHijri": "1449-03-30",
+      "amount": 3000
+    },
+    {
+      "number": 11,
+      "dueDateGregorian": "2027-10-01",
+      "dueDateHijri": "1449-05-01",
+      "amount": 3000
+    },
+    {
+      "number": 12,
+      "dueDateGregorian": "2027-11-01",
+      "dueDateHijri": "1449-06-02",
+      "amount": 3000
+    }
+  ]
+}

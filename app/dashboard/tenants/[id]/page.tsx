@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { createTenantLink, saveTenant, stopTenantLink } from "@/app/actions/office";
+import { createTenantLink, removeTenant, saveTenant, stopTenantLink } from "@/app/actions/office";
 import { ActionForm, LinkBox } from "@/components/ActionForm";
 import { DualDate } from "@/components/DualDate";
 import { Day, Empty, Field, Reveal, Sar, Section, Status, Two } from "@/components/office";
@@ -72,6 +72,7 @@ async function Tenant({ params }: Pick<Props, "params">) {
       </Section>
 
       <Section title="ten.contracts">
+        {contracts.length === 0 && <Empty k="ten.noContracts" />}
         <ul className="rows">
           {contracts.map((c) => {
             const state = leaseState(c.startDate, c.endDate, day, addDays(day, 60));
@@ -104,6 +105,12 @@ async function Tenant({ params }: Pick<Props, "params">) {
           ))}
         </ul>
       </Section>
+      {ctx.role === "admin" && (
+        <div className="danger">
+          <p><T k="ten.deleteHint" /></p>
+          <ActionForm action={removeTenant} hidden={{ id: t.id }} submit="ten.delete" quiet small confirm showOk={false} />
+        </div>
+      )}
     </>
   );
 }

@@ -15,13 +15,14 @@ import {
   type TextField,
 } from "@/lib/contracts/checks";
 import { ExtractionError, getExtractor, type ExtractionErrorCode } from "@/lib/contracts/extractor";
+import { preparedSample } from "@/lib/contracts/prepared";
 import { DuplicateContractError, saveImportedContract } from "@/lib/contracts/save";
 import { FREE_CONTRACT_LIMIT } from "@/lib/offices";
 
 const MAX_BYTES = 4 * 1024 * 1024; // Vercel caps request bodies at 4.5 MB.
 
 export type ReadResult =
-  | { ok: true; draft: Draft; flags: Flags }
+  | { ok: true; draft: Draft; flags: Flags; prepared: boolean }
   | { ok: false; error: ExtractionErrorCode | "notPdf" | "tooLarge" | "limit" };
 
 type OfficeData = Awaited<ReturnType<typeof currentOffice>>["data"];
@@ -29,6 +30,19 @@ type OfficeData = Awaited<ReturnType<typeof currentOffice>>["data"];
 async function atLimit(data: OfficeData) {
   const office = await data.office();
   return !office?.paid && (await data.contractCount()) >= FREE_CONTRACT_LIMIT;
+}
+
+// Our own samples still open when the AI reader is off or busy, from their known answers (`prepared`,
+// which the page tells the person). A real contract never does: it gets the error.
+async function read(bytes: Uint8Array, officeId: string) {
+  try {
+    return { extraction: await (await getExtractor()).extract(bytes), prepared: false };
+  } catch (error) {
+    const known = error instanceof ExtractionError && (error.code === "notConfigured" || error.code === "busy") ? preparedSample(bytes) : null;
+    if (!known) throw error;
+    console.error(`sample opened without AI for office ${officeId}: ${(error as Error).message}`);
+    return { extraction: known, prepared: true };
+  }
 }
 
 // Reads one uploaded PDF with AI and returns a draft for review. Nothing is saved, and the PDF is not kept.
@@ -44,12 +58,12 @@ export async function readContract(form: FormData): Promise<ReadResult> {
   if (await atLimit(data)) return { ok: false, error: "limit" };
 
   try {
-    const extraction = await (await getExtractor()).extract(bytes);
+    const { extraction, prepared } = await read(bytes, member.officeId);
     const { draft, flags } = draftFromExtraction(extraction);
     if (draft.fields.contractNumber && (await data.hasContractNumber(draft.fields.contractNumber))) {
       mergeFlags(flags, { contractNumber: ["duplicate"] });
     }
-    return { ok: true, draft, flags };
+    return { ok: true, draft, flags, prepared };
   } catch (error) {
     if (error instanceof ExtractionError) {
       console.error(`contract read failed for office ${member.officeId}: ${error.code} ${error.message}`);
