@@ -136,7 +136,7 @@ async function OfficeOverview() {
                     const full = own.filter((u) => taken.has(u.id)).length;
                     return (
                       <li key={b.id}>
-                        <Link href="/dashboard/buildings" className="row">
+                        <Link href={`/dashboard/buildings/${b.id}`} className="row">
                           <span className="row-main"><b><Two t={buildingText(b)} /></b></span>
                           <span className="row-side occ">
                             <span className="bar" aria-hidden="true"><i style={{ inlineSize: `${own.length ? (full / own.length) * 100 : 0}%` }} /></span>

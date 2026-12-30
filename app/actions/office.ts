@@ -46,7 +46,9 @@ export async function saveBuilding(_: S, f: FormData) {
   return run((db, ctx) => (id ? props.editBuilding(db, ctx, id, buildingInput(f)) : props.addBuilding(db, ctx, buildingInput(f))));
 }
 export async function removeBuilding(_: S, f: FormData) {
-  return run((db, ctx) => props.deleteBuilding(db, ctx, text(f, "id")));
+  const result = await run((db, ctx) => props.deleteBuilding(db, ctx, text(f, "id")));
+  if (result.ok) redirect("/dashboard/buildings");
+  return result;
 }
 export async function saveUnit(_: S, f: FormData) {
   const id = text(f, "id");
