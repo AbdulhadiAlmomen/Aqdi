@@ -185,6 +185,15 @@ export async function portalMessage(db: Db, t: PortalTenant, body: string) {
   await db.insert(chatMessages).values({ officeId: t.officeId, tenantId: t.tenantId, fromTenant: true, author: t.name, body: cleanText(body) });
 }
 
+export async function portalUnread(db: Db, t: PortalTenant) {
+  const [row] = await db.select({ n: sql<number>`count(*)::int` }).from(chatMessages).where(fromOffice(t));
+  return row.n;
+}
+export async function portalMarkRead(db: Db, t: PortalTenant) {
+  await db.update(chatMessages).set({ readAt: new Date() }).where(fromOffice(t));
+}
+const fromOffice = (t: PortalTenant) => and(eq(chatMessages.officeId, t.officeId), eq(chatMessages.tenantId, t.tenantId), eq(chatMessages.fromTenant, false), isNull(chatMessages.readAt));
+
 export async function portalRate(db: Db, t: PortalTenant, requestId: string, rating: number, note: string) {
   if (![1, 2, 3, 4, 5].includes(rating)) throw new OpError("error.required");
   const rows = await db

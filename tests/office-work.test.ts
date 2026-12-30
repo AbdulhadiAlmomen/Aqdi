@@ -237,6 +237,17 @@ describe("running an office", () => {
     expect(await portal.findByMobile(t.db, "0551112222", "7777")).toEqual([]); // turned off
   });
 
+  it("office messages count as unread for that tenant until opened", async () => {
+    await props.makeTenantLink(t.db, a, ids.a1.tenant);
+    const me = (await portal.findAccess(t.db, (await props.tenantLink(t.db, a, ids.a1.tenant))!.token))!;
+    await portal.portalMarkRead(t.db, me);
+    await work.sendMessage(t.db, a, ids.a1.tenant, "hello");
+    await work.sendMessage(t.db, a, ids.a2.tenant, "someone else");
+    expect(await portal.portalUnread(t.db, me)).toBe(1);
+    await portal.portalMarkRead(t.db, me);
+    expect(await portal.portalUnread(t.db, me)).toBe(0);
+  });
+
   it("every demo tenant can log in", async () => {
     await seedDemo(t.db);
     expect(await portal.findByMobile(t.db, "0550000101", "4821")).toHaveLength(1);

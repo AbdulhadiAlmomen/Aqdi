@@ -73,6 +73,11 @@ export async function tenantRequest(_: S, f: FormData) {
 export async function tenantMessage(_: S, f: FormData) {
   return asTenant(f, "op.saved", (db, t) => portal.portalMessage(db, t, text(f, "body")));
 }
+// Opening the messages page clears its count in the side panel.
+export async function tenantRead(token: string) {
+  await portal.portalMarkRead(getDb(), await portal.requirePortal(String(token)));
+  refresh();
+}
 export async function tenantRate(_: S, f: FormData) {
   return asTenant(f, "op.saved", (db, t) => portal.portalRate(db, t, text(f, "id"), Number(text(f, "rating")), text(f, "note")));
 }

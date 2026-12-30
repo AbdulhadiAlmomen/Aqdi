@@ -21,14 +21,38 @@ const SECTIONS: Section[] = [
   { id: "settings", k: "nav.settings", href: "/dashboard/settings", also: ["/dashboard/billing"], badges: [], icon: <path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM9 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" /> },
 ];
 
-const under = (path: string, href: string) => (href === "/dashboard" ? path === href : path === href || path.startsWith(`${href}/`));
+const HOME = SECTIONS[0].icon, WORK = SECTIONS[1].icon, CHAT = SECTIONS[2].icon, FILE = SECTIONS[4].icon, MONEY = SECTIONS[6].icon;
 
 export function DashNav({ admin, badges }: { admin: boolean; badges: Badges }) {
+  return <SideNav root="/dashboard" items={SECTIONS.map((s) => ({ ...s, tint: s.id, n: s.badges.reduce((sum, b) => sum + (admin || b !== "approvals" ? badges[b] : 0), 0) }))} />;
+}
+
+// The tenant's side: the same panel, with their own five pages.
+export function TenantNav({ token, unread }: { token: string; unread: number }) {
+  const root = `/t/${token}`;
+  return (
+    <SideNav
+      root={root}
+      items={[
+        { tint: "home", k: "nav.overview", href: root, icon: HOME },
+        { tint: "work", k: "portal.navRequests", href: `${root}/requests`, icon: WORK },
+        { tint: "messages", k: "nav.messages", href: `${root}/messages`, icon: CHAT, n: unread },
+        { tint: "money", k: "portal.navPayments", href: `${root}/payments`, icon: MONEY },
+        { tint: "contracts", k: "portal.navFiles", href: `${root}/files`, icon: FILE },
+      ]}
+    />
+  );
+}
+
+type Item = { tint: string; k: MessageKey; href: string; also?: string[]; n?: number; icon: ReactNode };
+
+function SideNav({ root, items }: { root: string; items: Item[] }) {
   const path = usePathname();
   // The clicked section lights up at once, while the current page stays until the next one is ready.
   const [clicked, setClicked] = useState<{ from: string; href: string } | null>(null);
   const shown = clicked?.from === path ? clicked.href : path;
-  const current = SECTIONS.find((s) => [s.href, ...s.also].some((h) => under(shown, h)));
+  const under = (href: string) => shown === href || (href !== root && shown.startsWith(`${href}/`));
+  const current = items.find((s) => [s.href, ...(s.also ?? [])].some(under))?.href;
   const active = useRef<HTMLAnchorElement>(null);
   // On a phone the sections are one scrolling row: keep the current one in view.
   useEffect(() => {
@@ -37,25 +61,22 @@ export function DashNav({ admin, badges }: { admin: boolean; badges: Badges }) {
   }, [current]);
   return (
     <ul>
-      {SECTIONS.map((s) => {
-        const n = s.badges.reduce((sum, b) => sum + (admin || b !== "approvals" ? badges[b] : 0), 0);
-        return (
-          <li key={s.id}>
+      {items.map((s) => (
+          <li key={s.href}>
             <Link
               href={s.href}
-              ref={s === current ? active : undefined}
+              ref={s.href === current ? active : undefined}
               className="side-link"
-              data-tint={s.id}
-              aria-current={s === current ? "page" : undefined}
+              data-tint={s.tint}
+              aria-current={s.href === current ? "page" : undefined}
               onClick={(e) => !(e.metaKey || e.ctrlKey || e.shiftKey) && setClicked({ from: path, href: s.href })}
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{s.icon}</svg>
               <span><T k={s.k} /></span>
-              {n > 0 && <small>{n}</small>}
+              {!!s.n && <small>{s.n}</small>}
             </Link>
           </li>
-        );
-      })}
+      ))}
     </ul>
   );
 }

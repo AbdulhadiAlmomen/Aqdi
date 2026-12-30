@@ -1097,17 +1097,23 @@ a.row:hover { transform: translateY(-2px); }
 .portal .dash-h2 { font-size: 21px; margin: 0; letter-spacing: 0; }
 .portal .dash-card p { margin: 0; }
 .portal .notice { width: 100%; margin: 0; }
-.portal .is-offer { border: 2px solid var(--clay); }
 .portal-gate { margin: 40px auto; }
-.portal.is-wide { max-width: 1180px; }
-.portal .dash-top h1 { margin: 0; }
-.portal .is-offer { border: 0; } .portal .is-offer > .col { border: 2px solid var(--clay); }
-.portal .col .chat { padding-top: 18px; }
-.portal .col :is(.stack, .bubble) p { margin: 0; }
-.portal .col > .dash-h2:not(:has(~ .reveal)) { padding-inline-end: 0; }
+.tenant .is-offer > .col { border: 2px solid var(--clay); }
+.tenant .notice { width: 100%; margin: 0; }
+.tenant .col .chat { padding-top: 18px; max-height: 56vh; }
+.tenant .col :is(.stack, .bubble) p { margin: 0; }
+.tenant .col > .dash-h2:not(:has(~ .reveal)) { padding-inline-end: 0; }
+.tenant .col .facts { grid-template-columns: 1fr 1fr; }
+/* Tenants are mostly on phones: all five sections stay in view, icon over name. */
+@media (max-width: 959px) {
+  .side.is-tenant ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; margin-inline: -8px; padding-inline: 0; overflow: visible; }
+  .is-tenant .side-link { position: relative; flex-direction: column; justify-content: center; gap: 3px; padding: 7px 2px; font-size: 13px; }
+  .is-tenant .side-link small { position: absolute; top: 2px; inset-inline-end: calc(50% - 26px); }
+}
+.tenant .pay-next { margin-bottom: 0; font-size: 34px; font-weight: 700; line-height: 1.4; }
 /* What people typed keeps its own direction, so an English sentence ends with its full stop on the right side. */
-.bubble .pre, .portal .rows .pre { unicode-bidi: plaintext; }
-[dir="rtl"] :is(.bubble .pre, .portal .rows .pre) { text-align: right; }
+.bubble .pre, .tenant .rows .pre { unicode-bidi: plaintext; }
+[dir="rtl"] :is(.bubble .pre, .tenant .rows .pre) { text-align: right; }
 .pays li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; }
 .auth-card .form-error { color: var(--red); }
 @media (max-width: 767px) { main > .auth-card { margin-top: 24px; padding: 28px 24px; } }
