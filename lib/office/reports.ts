@@ -65,6 +65,14 @@ export async function officeReport(db: Db, ctx: OfficeCtx, months: number) {
   };
 }
 
+// Due dates from the 12 months before this one, newest first. Only what the contracts said was due:
+// whether it was paid is in Ejar.
+export async function earlierRent(db: Db, ctx: OfficeCtx) {
+  const first = monthOf(riyadhDay());
+  const since = addMonths(first, -12);
+  return (await listInstallments(db, ctx)).filter((r) => monthOf(r.dueDate) < first && monthOf(r.dueDate) >= since).reverse();
+}
+
 // Expected rent, month by month, from this month on.
 export async function expectedRent(db: Db, ctx: OfficeCtx, months = 12) {
   const rows = await listInstallments(db, ctx);

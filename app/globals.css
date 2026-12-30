@@ -1210,3 +1210,5 @@ a.row:hover { transform: translateY(-2px); }
 .row-side.occ { width: 130px; justify-items: stretch; }
 .dash a.row .row-side.occ .bar { width: 100%; }
 @media (max-width: 640px) { .col { padding: 18px; } }
+
+.dash-h3 { margin: 20px 0 4px; font-size: 15px; font-weight: 700; color: var(--ink-2); }

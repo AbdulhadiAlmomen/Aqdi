@@ -601,6 +601,8 @@
   "own.how2": "Open “Edit” on a building and choose its owner.",
   "own.how3": "Send them a link to approve large costs.",
   "rent.empty": "Expected rent appears here by itself once you add contracts.",
+  "rent.allPast": "All payments in your current contracts have passed their due dates, so nothing is due in the next 12 months. When you add a renewed contract, its payments appear here.",
+  "rent.earlier": "Earlier due dates",
   "cost.lede": "Record what you spend on the buildings.",
   "cost.logged": "Recorded costs",
   "cost.how1": "Write what you bought or fixed, and the amount.",

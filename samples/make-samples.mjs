@@ -17,7 +17,7 @@ const CHROME = process.env.CHROME_PATH || "/Applications/Google Chrome.app/Conte
 
 const SAMPLES = [
   {
-    file: "sample-1", lang: "ar", contractNumber: "20512847396", sealedOn: "2026-03-08", start: "2026-03-15", end: "2027-03-14", sealedAt: "الرياض",
+    file: "sample-1", lang: "ar", contractNumber: "20512847396", sealedOn: "2026-11-24", start: "2026-12-01", end: "2027-11-30", sealedAt: "الرياض",
     lessor: { name: "خالد بن سعد المطيري", nationality: "سعودي", idType: "هوية وطنية", id: "1045718263", mobile: "0501234870" },
     tenant: { name: "محمد عبدالرحمن العتيبي", nationality: "سعودي", idType: "هوية وطنية", idTypeKey: "national_id", id: "1098234561", mobile: "0552147390", email: "—" },
     broker: { name: "مكتب النور العقاري", cr: "1010987654", phone: "0114567890" },
@@ -39,7 +39,7 @@ const SAMPLES = [
     annualRent: 28500, cycle: { label: "ربع سنوي", key: "quarterly", months: 3 }, deposit: 1500,
   },
   {
-    file: "sample-en-1", lang: "en", contractNumber: "20517742018", sealedOn: "2026-04-20", start: "2026-05-01", end: "2027-04-30", sealedAt: "Riyadh",
+    file: "sample-en-1", lang: "en", contractNumber: "20517742018", sealedOn: "2026-11-08", start: "2026-11-15", end: "2027-11-14", sealedAt: "Riyadh",
     lessor: { name: "Faisal Nasser Al-Harbi", nationality: "Saudi", idType: "National ID", id: "1067345128", mobile: "0503318820" },
     tenant: { name: "Omar Khalid Al-Shamri", nationality: "Saudi", idType: "National ID", idTypeKey: "national_id", id: "1123456780", mobile: "0558812046", email: "omar.sample@example.test" },
     broker: { name: "Al Noor Real Estate Office", cr: "1010987654", phone: "0114567890" },
